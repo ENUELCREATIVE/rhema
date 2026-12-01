@@ -32,5 +32,8 @@
     "playwright-core": "^1.65.1",
     "supabase": "^3.4.0",
     "vite": "^8.4.0"
+  },
+  "engines": {
+    "node": ">=20.19"
   }
 }

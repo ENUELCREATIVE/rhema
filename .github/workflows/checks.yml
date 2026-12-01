@@ -1,0 +1,53 @@
+# Runs on every push to main and every pull request. Nothing here talks to the
+# real Supabase project: the browser tests use a stand-in, and the database
+# tests run the migrations in a local Postgres (PGlite).
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Generated code matches design/
+        run: |
+          npm run convert
+          git diff --exit-code -- src/generated || (echo "src/generated differs from design/: change design/*.dc.html and run npm run convert"; exit 1)
+
+      - name: Build
+        run: npm run build
+
+      - name: Database tests (migrations, access rules)
+        run: npm run test:db
+
+      - name: Browser tests
+        # The tests need a project URL to intercept; this placeholder is never contacted.
+        run: |
+          printf 'VITE_SUPABASE_URL=https://ci-placeholder.supabase.co\nVITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_placeholder\n' > .env.local
+          npm run build
+          npm test
+
+      - name: Keep screenshots if tests fail
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-screenshots
+          path: tests/output/
+          retention-days: 7

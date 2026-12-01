@@ -9,6 +9,12 @@ const __dirname = import.meta.dirname;
 // because phones only allow notifications, service workers, screen wake lock
 // and clipboard on secure (https) pages. The certificate is self-signed, so the
 // phone shows a warning the first time; that is expected for local testing.
+//
+// On Vercel's production deployment (VERCEL_ENV=production) the launcher page
+// and the internal architecture page are left out, and "/" opens the app
+// (see vercel.json). Both stay available locally and on previews.
+const isProduction = process.env.VERCEL_ENV === 'production';
+
 export default defineConfig(({ mode }) => ({
   plugins: [react(), ...(mode === 'phone' ? [basicSsl()] : [])],
   server: mode === 'phone' ? { host: '0.0.0.0', port: 5173, strictPort: true } : undefined,
@@ -16,10 +22,12 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
       input: {
-        index: resolve(__dirname, 'index.html'),
         app: resolve(__dirname, 'app.html'),
         admin: resolve(__dirname, 'admin.html'),
-        architecture: resolve(__dirname, 'architecture.html'),
+        ...(isProduction ? {} : {
+          index: resolve(__dirname, 'index.html'),
+          architecture: resolve(__dirname, 'architecture.html'),
+        }),
       },
     },
   },
