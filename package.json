@@ -17,7 +17,8 @@
     "check:supabase": "node scripts/check-supabase.mjs",
     "db:push:dry": "supabase db push --dry-run",
     "test:live-guests": "node scripts/live-guest-test.mjs",
-    "audit:phones": "node tests/phone-audit.mjs"
+    "audit:phones": "node tests/phone-audit.mjs",
+    "test:unit": "node --test \"tests/unit/*.test.mjs\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

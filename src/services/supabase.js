@@ -38,6 +38,20 @@ if (!url || !key) {
 
 export const supabase = client;
 
+// The admin dashboard's own client: a separate sign-in store, no guest
+// sessions and no sign-in links in the URL, so an admin session can never mix
+// with the app's guest session (even on localhost, where both share an origin).
+let adminClient = null;
+export function createAdminClient() {
+  if (!client) return null;
+  if (!adminClient) {
+    adminClient = createClient(url, key, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'rhema-admin-auth' },
+    });
+  }
+  return adminClient;
+}
+
 // Backend connection state for the UI and for diagnostics. Phase 0 only checks
 // configuration; nothing reads or writes data yet.
 export function backendStatus() {

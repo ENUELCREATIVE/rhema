@@ -314,6 +314,96 @@ try {
     await ctx.close();
   }
 
+  // 7f. Admin sign-in gate (laptop size): nothing of the dashboard shows until
+  // the Owner has signed in AND entered a two-step code.
+  if (supabaseUrl) {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 820 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    const st = await installStandIn(page, supabaseUrl, { accounts: {
+      'owner@example.com': { password: 'owner-pass-1', role: 'owner' },
+      'reader@example.com': { password: 'reader-pass-1', role: null },
+    } });
+    const dashboardShown = async () => (await page.locator('aside').count()) > 0;
+    const signInForm = page.locator('form[aria-label="Sign in"]');
+    const signIn = async (email, password) => {
+      await signInForm.locator('label', { hasText: 'Email' }).locator('input').fill(email);
+      await signInForm.locator('label', { hasText: 'Password' }).locator('input').fill(password);
+      await signInForm.locator('button[type="submit"]').click();
+      await page.waitForTimeout(900);
+    };
+    await page.goto(BASE + '/admin.html', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(800);
+    check('admin: opens on the sign-in screen', (await signInForm.count()) === 1);
+    check('admin: nothing of the dashboard shows before sign-in', !(await dashboardShown()));
+    await page.screenshot({ path: path.join(out, 'admin-gate-signin.png') });
+
+    await signIn('owner@example.com', 'wrong-password');
+    check('admin: a wrong password shows a clear message', (await page.locator('[role="alert"]', { hasText: 'don’t match' }).count()) === 1 && !(await dashboardShown()));
+
+    await signIn('reader@example.com', 'reader-pass-1');
+    const noAccess = page.locator('section[aria-label="No admin access"]');
+    check('admin: an ordinary account gets "No admin access"', (await noAccess.count()) === 1 && !(await dashboardShown()));
+    check('admin: no user data requested for an ordinary account', !st.log.some((r) => r.path === '/rest/v1/rpc/admin_users_list'));
+    await page.screenshot({ path: path.join(out, 'admin-gate-no-access.png') });
+    await noAccess.locator('button', { hasText: 'Sign out' }).click();
+    await page.waitForTimeout(600);
+    check('admin: signing out returns to the sign-in screen', (await signInForm.count()) === 1);
+
+    await signIn('owner@example.com', 'owner-pass-1');
+    const setup = page.locator('form[aria-label="Set up two-step sign-in"]');
+    await page.waitForTimeout(600);
+    check('admin: the Owner must set up two-step sign-in first', (await setup.count()) === 1 && !(await dashboardShown()));
+    check('admin: setup shows the QR code and the key to type', (await setup.locator('img[alt^="QR code"]').evaluate((i) => i.complete && i.naturalWidth > 0)) === true && (await setup.locator('text=JBSW Y3DP EHPK 3PXP').count()) === 1);
+    await page.screenshot({ path: path.join(out, 'admin-gate-setup.png') });
+    await setup.locator('input[aria-label="6-digit code"]').fill('000000');
+    await setup.locator('button[type="submit"]').click();
+    await page.waitForTimeout(800);
+    check('admin: a wrong code is refused with a message', (await page.locator('[role="alert"]', { hasText: 'didn’t work' }).count()) === 1 && !(await dashboardShown()));
+    await setup.locator('input[aria-label="6-digit code"]').fill('123456');
+    await page.waitForTimeout(200);
+    const boxText = await setup.locator('[aria-hidden="true"] span').allTextContents();
+    check('admin: the six boxes show the digits typed', boxText.join('') === '123456');
+    await setup.locator('button[type="submit"]').click();
+    await page.waitForTimeout(1200);
+    check('admin: with the right code the dashboard opens', await dashboardShown());
+
+    await page.reload();
+    await page.waitForTimeout(1500);
+    check('admin: stays signed in after a reload (two-step session kept)', await dashboardShown());
+    const keys = await page.evaluate(() => Object.keys(localStorage));
+    check('admin: its sign-in is stored apart from the app\'s', keys.includes('rhema-admin-auth') && !keys.some((k) => k.startsWith('sb-') && k.endsWith('-auth-token')));
+    check('admin: only one two-step setup was started', (st.enrolls || 0) === 1, `${st.enrolls} started`);
+    check('admin: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+
+    // Signing in again later asks for the code, not setup.
+    const ctx2 = await browser.newContext({ viewport: { width: 1366, height: 820 } });
+    const page2 = await ctx2.newPage();
+    const st2 = await installStandIn(page2, supabaseUrl, { accounts: { 'owner@example.com': { password: 'owner-pass-1', role: 'owner' } } });
+    await page2.goto(BASE + '/admin.html', { waitUntil: 'networkidle' });
+    await page2.waitForTimeout(600);
+    const f2 = page2.locator('form[aria-label="Sign in"]');
+    await f2.locator('label', { hasText: 'Email' }).locator('input').fill('owner@example.com');
+    await f2.locator('label', { hasText: 'Password' }).locator('input').fill('owner-pass-1');
+    await f2.locator('button[type="submit"]').click();
+    await page2.waitForTimeout(900);
+    // Simulate an Owner who already set up two-step sign-in before.
+    const owner = [...st2.users.values()][0];
+    owner.factors = [{ id: 'existing-factor', factor_type: 'totp', status: 'verified', friendly_name: 'RHEMA Admin' }];
+    await page2.reload();
+    await page2.waitForTimeout(1500);
+    const verify = page2.locator('form[aria-label="Enter your code"]');
+    check('admin: later sign-ins ask for the code (no setup)', (await verify.count()) === 1 && (await page2.locator('aside').count()) === 0);
+    await page2.screenshot({ path: path.join(out, 'admin-gate-code.png') });
+    await verify.locator('input[aria-label="6-digit code"]').fill('123456');
+    await verify.locator('button[type="submit"]').click();
+    await page2.waitForTimeout(1200);
+    check('admin: the code opens the dashboard', (await page2.locator('aside').count()) > 0);
+    await ctx2.close();
+  }
+
   // 8. Account screens end to end, against a stand-in Supabase (needs .env.local
   // so the build knows the project URL to intercept; the real project is never called).
   {

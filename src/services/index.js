@@ -15,7 +15,7 @@ import { detectPlatform } from './platform.js';
 // Runs the read-only connection check once per page load and records the
 // result as <html data-backend="connected | unavailable | not-configured">,
 // for diagnostics and tests. No keys or URLs are written to the page.
-function reportBackend() {
+export function reportBackend() {
   const root = document.documentElement;
   root.dataset.backend = 'checking';
   checkConnection().then((r) => {

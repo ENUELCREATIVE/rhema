@@ -15,6 +15,20 @@ security) and replaces its single-site hosting assumption.
 | Backend | One Supabase backend shared by all three sites; permissions enforced in the database. A clean production Supabase project (Ireland) is still recommended before the public launch |
 | Sign-up | Standard sign-up with an emailed one-time code (approved separately); guests stay independent |
 
+## Admin decisions (2 December 2026)
+
+- **One admin: the developer, as Owner.** No invitations, role granting or
+  role preview in the dashboard; the other roles stay in the database, unused.
+- **A dedicated admin account** (its own email), separate from any everyday
+  RHEMA account.
+- **Hosted as its own Vercel project** (`rhema-admin`, `RHEMA_SITE=admin`) with
+  its own address, used from the developer's laptop. Protection is the
+  database's role + two-step (aal2) check; the address is kept private and
+  the page shows nothing before sign-in. Running it only locally remains an
+  option.
+- **Screens:** Sign in · Enter your code · Set up two-step sign-in (first time)
+  · No admin access. Designs shown 2 December 2026, awaiting approval.
+
 ## Why separate sites
 
 - Admin code is never downloaded by app or website visitors.

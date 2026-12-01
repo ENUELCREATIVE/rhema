@@ -44,6 +44,9 @@ jobs:
           if grep -l "Viewing as (role preview)" dist-app/assets/*.js dist-site/assets/*.js 2>/dev/null; then echo "admin code leaked"; exit 1; fi
           rm -rf dist-site dist-app dist-admin
 
+      - name: Unit tests (admin sign-in gate)
+        run: npm run test:unit
+
       - name: Database tests (migrations, access rules)
         run: npm run test:db
 

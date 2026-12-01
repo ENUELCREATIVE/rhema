@@ -5,15 +5,17 @@
 import { randomUUID } from 'node:crypto';
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-const jwt = (user) => `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: user.id, role: 'authenticated', aal: 'aal1', is_anonymous: user.is_anonymous, exp: Math.floor(Date.now() / 1000) + 3600 })}.sig`;
+const jwt = (user, aal = 'aal1') => `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: user.id, role: 'authenticated', aal, amr: aal === 'aal2' ? [{ method: 'totp', timestamp: Math.floor(Date.now() / 1000) }, { method: 'password', timestamp: Math.floor(Date.now() / 1000) }] : [{ method: 'password', timestamp: Math.floor(Date.now() / 1000) }], session_id: 's-' + user.id, is_anonymous: user.is_anonymous, exp: Math.floor(Date.now() / 1000) + 3600 })}.sig`;
 
 // Stand-in for Supabase Auth and the Data API on one page. With liveHealth,
 // only the read-only health check reaches the real project.
 // `anonDelayMs` makes guest sign-in answer slowly, to test what happens while
 // it is still in progress. `st.anonSignups` counts guest accounts created.
-export async function installStandIn(page, supabaseUrl, { liveHealth = false, anonDelayMs = 0 } = {}) {
-  const st = { users: new Map(), profiles: new Map(), log: [], current: null, anonSignups: 0 };
-  const newSession = (user) => ({ access_token: jwt(user), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: randomUUID(), user });
+// `accounts` (email → { password, role }) lets the stand-in play password
+// sign-in, the admin role and two-step (TOTP) setup; the correct code is 123456.
+export async function installStandIn(page, supabaseUrl, { liveHealth = false, anonDelayMs = 0, accounts = {} } = {}) {
+  const st = { users: new Map(), profiles: new Map(), log: [], current: null, anonSignups: 0, aal: 'aal1' };
+  const newSession = (user, aal = 'aal1') => ({ access_token: jwt(user, aal), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: randomUUID(), user });
   const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) });
 
   await page.route(supabaseUrl + '/**', async (route) => {
@@ -44,10 +46,40 @@ export async function installStandIn(page, supabaseUrl, { liveHealth = false, an
       return json(route, 200, newSession(st.current));
     }
     if (p === '/auth/v1/token' && url.searchParams.get('grant_type') === 'password') {
+      const a = accounts[body.email];
+      if (a && a.password === body.password) {
+        let user = [...st.users.values()].find((u) => u.email === body.email);
+        if (!user) { user = { id: randomUUID(), aud: 'authenticated', role: 'authenticated', email: body.email, email_confirmed_at: new Date().toISOString(), is_anonymous: false, has_password: true, factors: [], user_metadata: {}, app_metadata: { provider: 'email' }, created_at: new Date().toISOString() }; st.users.set(user.id, user); }
+        st.current = user; st.aal = 'aal1';
+        return json(route, 200, newSession(user, 'aal1'));
+      }
       return json(route, 400, { code: 'invalid_credentials', error_code: 'invalid_credentials', msg: 'Invalid login credentials' });
     }
-    if (p === '/auth/v1/token' && url.searchParams.get('grant_type') === 'refresh_token') return st.current ? json(route, 200, newSession(st.current)) : json(route, 400, { code: 'refresh_token_not_found' });
-    if (p === '/auth/v1/logout') { st.current = null; return route.fulfill({ status: 204, body: '' }); }
+    if (p === '/auth/v1/token' && url.searchParams.get('grant_type') === 'refresh_token') return st.current ? json(route, 200, newSession(st.current, st.aal)) : json(route, 400, { code: 'refresh_token_not_found' });
+    // Two-step sign-in (TOTP)
+    const fm = p.match(/^\/auth\/v1\/factors(?:\/([^/]+))?(?:\/(challenge|verify))?$/);
+    if (fm && st.current) {
+      const u = st.current; u.factors = u.factors || [];
+      if (!fm[1] && req.method() === 'POST') {
+        const fct = { id: randomUUID(), factor_type: 'totp', status: 'unverified', friendly_name: body.friendly_name, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+        u.factors.push(fct); st.enrolls = (st.enrolls || 0) + 1;
+        // Like Supabase's server: bare SVG; supabase-js adds the data: prefix.
+        return json(route, 200, { id: fct.id, type: 'totp', friendly_name: fct.friendly_name, totp: { qr_code: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#ffffff"/><rect width="3" height="3"/><rect x="5" width="3" height="3"/><rect y="5" width="3" height="3"/><rect x="4" y="4" width="2" height="2"/></svg>', secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/RHEMA' } });
+      }
+      if (fm[1] && !fm[2] && req.method() === 'DELETE') { u.factors = u.factors.filter((x) => x.id !== fm[1]); return json(route, 200, { id: fm[1] }); }
+      if (fm[1] && fm[2] === 'challenge') return json(route, 200, { id: randomUUID(), type: 'totp', expires_at: Math.floor(Date.now() / 1000) + 300 });
+      if (fm[1] && fm[2] === 'verify') {
+        if (body.code !== '123456') return json(route, 422, { code: 'mfa_verification_failed', error_code: 'mfa_verification_failed', msg: 'Invalid TOTP code entered' });
+        const fct = u.factors.find((x) => x.id === fm[1]); if (fct) fct.status = 'verified';
+        st.aal = 'aal2';
+        return json(route, 200, newSession(u, 'aal2'));
+      }
+    }
+    if (p === '/rest/v1/rpc/admin_me') {
+      const a = st.current && accounts[st.current.email];
+      return json(route, 200, [{ role: a ? a.role || null : null, mfa_verified: st.aal === 'aal2' }]);
+    }
+    if (p === '/auth/v1/logout') { st.current = null; st.aal = 'aal1'; return route.fulfill({ status: 204, body: '' }); }
     if (p === '/rest/v1/rpc/my_account_status') {
       const u = st.current;
       return json(route, 200, u ? [{ has_password: !!u.has_password, email_confirmed: !!u.email && !u.is_anonymous, is_guest: !!u.is_anonymous }] : []);
