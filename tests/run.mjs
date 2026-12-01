@@ -143,12 +143,21 @@ try {
     await ctx.close();
   }
 
-  // 7. Backend not configured: the app still runs on its simulated data.
+  // 7. Backend: with .env.local the app must reach Supabase (read-only health
+  // check); without it the app must still run on its simulated data.
   {
-    const { ctx, page, errors } = await open('android', '/app.html');
-    const greeting = await page.locator('h1').first().textContent();
-    check('without Supabase keys the app runs as before', !!greeting && errors.length === 0, greeting || '');
-    await ctx.close();
+    const configured = fs.existsSync(path.join(root, '.env.local'));
+    for (const url of ['/app.html', '/admin.html']) {
+      const { ctx, page, errors } = await open('android', url);
+      await page.waitForFunction(() => document.documentElement.dataset.backend && document.documentElement.dataset.backend !== 'checking', null, { timeout: 15000 }).catch(() => {});
+      const state = await page.evaluate(() => document.documentElement.dataset.backend);
+      const expected = configured ? 'connected' : 'not-configured';
+      check(`${url}: backend ${expected}`, state === expected, `got ${state}`);
+      const html = await page.content();
+      check(`${url}: no keys written into the page`, !/sb_publishable_|sb_secret_/.test(html));
+      check(`${url}: app still runs on its own data, no errors`, errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
   }
 } finally {
   await browser.close();

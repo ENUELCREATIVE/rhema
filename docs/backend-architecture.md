@@ -1,8 +1,9 @@
 # RHEMA backend and cross-platform architecture
 
 Status: **approved architecture, Phase 0 in progress.** Decisions approved on
-1 December 2026 are in [§0](#0-approved-decisions). No Supabase project is
-connected yet and no tables, policies or functions exist. Each phase in
+1 December 2026 are in [§0](#0-approved-decisions). The app is connected to the
+existing development project (EU West, Ireland); no tables, policies or functions
+exist yet. Each phase in
 [§12](#12-implementation-sequence) ends with a review before the next starts.
 
 This builds on the approved *Implementation architecture* board in the design
@@ -21,7 +22,7 @@ privacy-safe activity events, role-based admin permissions.
 | 4 | Admin hosting | Same deployment, at **`/admin.html`**. Same Supabase backend, separate permissions. |
 | 5 | Native apps | **PWA first.** Native Android/iOS considered after the web app is stable and tested. |
 | 6 | Rabbi access | Guests and registered users, with different daily limits ([§7](#7-rabbi-integration)). |
-| 7 | Supabase region | **London, United Kingdom** (`eu-west-2`). The development project's region must be confirmed before use; an existing project is never recreated or migrated without discussion. |
+| 7 | Supabase region | **EU West (Ireland)** (`eu-west-1`), the region of the existing RHEMA project. Approved on 1 December 2026, replacing the earlier London proposal. An existing project is never recreated or migrated without discussion. |
 | 8 | iPhone testing | No iPhone or Mac available. Android and desktop are tested; iOS only through browser emulation. **Real iPhone Safari testing remains outstanding** and nothing is described as iPhone-verified until it's done. |
 
 ---
@@ -47,7 +48,7 @@ privacy-safe activity events, role-based admin permissions.
    user or guest session                 admin session (password + authenticator code)
           │   supabase-js, publishable key only   │
           ▼                                       ▼
- ┌──────────────── Supabase project (London, eu-west-2) ────────────────┐
+ ┌───────────── Supabase project (EU West, Ireland, eu-west-1) ─────────┐
  │ Auth: email/password, anonymous guests, TOTP MFA (required for admins)│
  │ Data API exposes ONE schema: api (views + functions)                  │
  │ Private schemas, never exposed directly:                              │
@@ -448,7 +449,7 @@ One server-side system for every platform, delivered as **Web Push**:
 - **Honest limit:** project owners and the service role can technically read all
   rows in Postgres. The approved release protects private text with RLS and by
   never giving admins a path to it; client-side encryption remains a later option.
-- Two Supabase projects, **dev** then **prod**, both in London. Schema changes only
+- Two Supabase projects, **dev** (the existing one) then **prod**, both in EU West (Ireland). Schema changes only
   as migration files in `supabase/migrations/`, reviewed before they're applied,
   and never destructive without a separate approval.
 - Backups: free projects get daily backups; point-in-time recovery is paid. Decide
@@ -556,14 +557,14 @@ and desktop, a written report, and **your approval before the next phase**.
 
 | Phase | Deliverable | Tests | Review point |
 | --- | --- | --- | --- |
-| **0. Foundations and cross-platform layout** | Supabase CLI and migration folder; secure env setup; services bridge; fluid layout, safe areas, keyboard, back navigation, overscroll, audio resume, 16 px fields; HTTPS phone-testing mode | `npm test`: 40 layout / navigation / error checks across desktop, Android, iPhone-size, landscape, tablet; admin at three widths | You test on Android and desktop; you create the London dev project and share its URL and publishable key |
+| **0. Foundations and cross-platform layout** | Supabase CLI and migration folder; secure env setup; services bridge; fluid layout, safe areas, keyboard, back navigation, overscroll, audio resume, 16 px fields; HTTPS phone-testing mode | `npm test`: 45 layout / navigation / connection / error checks across desktop, Android, iPhone-size, landscape, tablet; admin at three widths | You test on Android and desktop. Done: the existing dev project (Ireland) is connected and verified |
 | **1. Authentication and accounts** | Migrations for schemas, grants, `profiles`, `user_settings`, `admin_users`, `audit_log`; anonymous guest sign-in; email sign-up as identity linking; sign-in/out; delete account; avatars bucket; admin invite, MFA and sign-in gate | SQL policy tests (incl. "admin can't read `app`"); sign-up keeps the same user id; admin functions refuse without MFA | Designs for new auth screens approved first; you test guest → account on your phone |
 | **2. Personal data synchronisation** | All `app` tables, outbox, `sync_push`/`sync_pull`, per-type conflict rules, local data migration, guest-to-account merge | Two simulated devices editing offline then syncing; note conflict keeps both texts; no local data lost | You test phone ↔ laptop |
 | **3. Content management** | `content` schema seeded from today's items, app reads published content with offline fallback, admin content screens, media bucket | Publish → visible in app; drafts invisible to users; editor can't publish | Content editor designs approved first |
 | **4. Analytics** | Event queue, `log_events` allow-list, rollups, admin functions replacing `buildSample()` | Events with text fields are rejected; dashboards match seeded test data | Dashboard figures reviewed |
 | **5. Rabbi** | `rabbi-ask`, `rabbi_reserve`/`rabbi_status`, `rabbi_config`, usage and cost tracking, global safeguards, Rabbi Management | Limits enforced server-side (3 / 10), concurrent requests can't exceed limits, caps pause Rabbi, no text in usage logs | Rabbi interface states designed first; Anthropic key provided; guardrail wording approved |
 | **6. PWA, offline and notifications** | Manifest, icons, install flows, service worker, offline Bible, push and reminders | Offline reading; reminders arrive with the app closed (Android) | Install guide designs approved |
-| **7. Hardening and production** | Rate limits, retention jobs, anonymous-user cleanup, backups plan, prod project (London), security review | Full policy test suite on prod schema | Launch readiness review |
+| **7. Hardening and production** | Rate limits, retention jobs, anonymous-user cleanup, backups plan, prod project (EU West, Ireland), security review | Full policy test suite on prod schema | Launch readiness review |
 | **8. Native apps (optional)** | Capacitor wrapper of the same code | Store builds | After the web app is stable |
 
 ---
@@ -582,7 +583,8 @@ None of these block Phase 0.
 
 | Dependency | Needed by | Status |
 | --- | --- | --- |
-| Supabase account and **dev project in London** | Phase 0 review / Phase 1 | **Needed from you**: project URL and publishable key |
+| Supabase dev project (EU West, Ireland) | Phase 0 review / Phase 1 | **Connected**: URL and publishable key in `.env.local` (not committed); connection verified |
+| Anonymous sign-ins enabled on the dev project | Phase 1 | **Currently off** in the project's Authentication settings; to be switched on at the start of Phase 1 |
 | Supabase CLI | Phase 0 | Installed in the project (`npx supabase`) |
 | `@supabase/supabase-js` | Phase 0 | Installed |
 | HTTPS for phone testing | Phase 0 | `npm run dev:phone` (self-signed certificate) |

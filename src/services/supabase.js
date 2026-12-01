@@ -44,3 +44,16 @@ export function backendStatus() {
   if (client) return { configured: true, url };
   return { configured: false, reason: problem };
 }
+
+// Read-only reachability check: asks Supabase Auth whether it is up and
+// whether it accepts this project's key. Creates nothing and reads no data.
+export async function checkConnection() {
+  if (!client) return { ok: false, reason: problem };
+  try {
+    const res = await fetch(`${url}/auth/v1/health`, { headers: { apikey: key } });
+    if (res.ok) return { ok: true, status: res.status };
+    return { ok: false, status: res.status, reason: res.status === 401 ? 'key-rejected' : 'unavailable' };
+  } catch (e) {
+    return { ok: false, reason: 'network', detail: String(e) };
+  }
+}

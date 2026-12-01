@@ -36,7 +36,7 @@ keys the app runs on its built-in sample data exactly as before.
    and **publishable** key. `.env.local` is never committed.
 2. Never put the secret / service-role key or the Anthropic key in any `VITE_`
    variable: those go to Supabase Edge Function secrets only.
-3. `supabase/config.jsonc` holds the project settings (London project, only the
+3. `supabase/config.jsonc` holds the project settings (EU West / Ireland project, only the
    `api` schema exposed, guest sign-in and admin MFA on); `supabase/migrations/`
    will hold database changes from Phase 1. Use the CLI through `npx supabase …`.
 
