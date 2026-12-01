@@ -6,7 +6,7 @@ RHEMA design canvas (Ink & Silver).
 | Page | Path | What it is |
 | --- | --- | --- |
 | Launcher | `/` | Links to the three pages below |
-| Mobile app | `/app.html` | Home, Bible, Rabbi, Discover, You. In the device frame on desktop; full screen at phone width |
+| Mobile app | `/app.html` | Home, Bible, Discover, Library, Profile, with Rabbi. In the device frame on desktop; full screen on phones and tablets |
 | Admin dashboard | `/admin.html` | Users, analytics, content, settings (sample data, no backend) |
 | Architecture | `/architecture.html` | How the admin dashboard and backend fit together |
 
@@ -17,16 +17,45 @@ npm install
 npm run dev
 ```
 
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server on this computer only (http://localhost:5173) |
+| `npm run dev:lan` | Same, reachable from phones on your Wi-Fi (http://YOUR-IP:5173) |
+| `npm run dev:phone` | Reachable from phones over **https** (needed for notifications, screen wake lock and clipboard on phones). The certificate is self-signed: the phone warns once; choose to continue. |
+| `npm run convert` | Regenerate `src/generated/` after changing anything in `design/` |
+| `npm run build` | Production build into `dist/` |
+| `npm test` | Build first, then run layout and navigation checks in Chrome (desktop, Android and iPhone sizes, tablet, landscape, admin). Screenshots in `tests/output/` |
+
+## Backend (Supabase)
+
+The backend plan is in [docs/backend-architecture.md](docs/backend-architecture.md).
+Phase 0 prepares the connection; nothing reads or writes data yet, and without
+keys the app runs on its built-in sample data exactly as before.
+
+1. Copy `.env.example` to `.env.local` and fill in the development project's URL
+   and **publishable** key. `.env.local` is never committed.
+2. Never put the secret / service-role key or the Anthropic key in any `VITE_`
+   variable: those go to Supabase Edge Function secrets only.
+3. `supabase/config.jsonc` holds the project settings (London project, only the
+   `api` schema exposed, guest sign-in and admin MFA on); `supabase/migrations/`
+   will hold database changes from Phase 1. Use the CLI through `npx supabase …`.
+
 ## How the code is organised
 
-- `design/` holds the design's source files (`*.dc.html`, `canvas.json`), copied from the canvas.
+- `design/` is the **source of truth** for the screens (`*.dc.html`, `canvas.json`).
 - `scripts/convert-design.mjs` turns each design file into a React component in
   `src/generated/` (`npm run convert`). The design's logic class is kept as is;
   its template becomes JSX. Don't edit `src/generated/` by hand: change the
   design file and convert again.
 - `src/dc/runtime.js` is the small base class (`DCLogic`) and inline-style helper the generated components use.
-- `src/entries/` mounts each page; `src/styles/device.css` sizes the phone frame.
+- `src/services/` is the bridge between the design logic and the browser/backend
+  (Supabase client, back button, notifications, device capabilities). Components
+  receive it as the `services` prop; on the design canvas it's absent and the
+  design keeps its simulated behaviour.
+- `src/entries/` mounts each page; `src/styles/device.css` shows the app framed on
+  desktop and full screen on phones and tablets, with safe areas.
 - `public/brand/` has the RHEMA and Rabbi logos; `public/bibles/` the Bible text.
+- `tests/run.mjs` is the automated check (`npm test`).
 
 ## Bible text
 

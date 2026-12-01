@@ -29,13 +29,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 @media (prefers-reduced-motion: reduce){.rh-eq,.rh-dot,.rh-load{animation:none}}
 </style>
 </helmet>
-<div style="width: 414px; height: 868px; box-sizing: border-box; padding: 12px; background: #121419; border-radius: 52px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
-<div ref="{{screenRef}}" data-screen="1" style="width: 390px; height: 844px; border-radius: 40px; overflow: hidden; position: relative; background: {{screenBg}}; color: {{T.ink}}">
+<div style="width: var(--rh-frame-w, 414px); height: var(--rh-frame-h, 868px); box-sizing: border-box; padding: var(--rh-frame-pad, 12px); background: var(--rh-frame-bg, #121419); border-radius: var(--rh-frame-r, 52px); font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+<div ref="{{screenRef}}" data-screen="1" style="width: var(--rh-screen-w, 390px); height: var(--rh-screen-h, 844px); border-radius: var(--rh-screen-r, 40px); overflow: hidden; position: relative; background: {{screenBg}}; color: {{T.ink}}">
 
 <!-- ===== HOME ===== -->
 <sc-if value="{{onHome}}" hint-placeholder-val="{{ true }}">
 <div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; background: {{T.bg}}; color: {{T.ink}}">
-<main style="padding: 64px 20px 128px; display: flex; flex-direction: column; gap: 32px">
+<main style="padding: calc(var(--rh-top, 44px) + 20px) 20px calc(var(--rh-bot, 18px) + 110px); display: flex; flex-direction: column; gap: 32px">
 
 <div style="display: flex; flex-direction: column; gap: 20px">
 <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
@@ -245,8 +245,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 
 <!-- ===== BIBLE ===== -->
 <sc-if value="{{onBible}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; padding-bottom: 82px; box-sizing: border-box; display: flex; flex-direction: column; background: {{T.bg}}; color: {{T.ink}}">
-<div style="padding: 52px 20px 0; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
+<div style="position: absolute; inset: 0; padding-bottom: calc(var(--rh-bot, 18px) + 64px); box-sizing: border-box; display: flex; flex-direction: column; background: {{T.bg}}; color: {{T.ink}}">
+<div style="padding: calc(var(--rh-top, 44px) + 8px) 20px 0; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <header style="display: flex; align-items: center; justify-content: space-between; height: 44px">
 <img src="{{L.rhMark}}" alt="RHEMA" width="36" height="24" style="display: block; width: auto; height: 24px">
 <div style="display: flex; gap: 4px; margin-right: -10px">
@@ -314,7 +314,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <sc-if value="{{loadingText}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; padding: 48px 20px; text-align: center; font-size: 14px; color: {{T.sub}}">Loading Scripture…</p></sc-if>
 <sc-if value="{{loadFailed}}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center"><span style="font-size: 16px; font-weight: 700">Scripture couldn’t load</span><span style="font-size: 14px; line-height: 1.5; color: {{T.sub}}">Check your connection, then try again.</span><button onClick="{{retryLoad}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: none; background: {{T.inv}}; color: {{T.invInk}}; font-size: 14px; font-weight: 700">Try again</button></div></sc-if>
 <sc-if value="{{hasText}}" hint-placeholder-val="{{ true }}">
-<article onClick="{{tapOutside}}" style="padding: 20px 24px 40px; user-select: none; -webkit-user-select: none">
+<article onClick="{{tapOutside}}" style="padding: 20px 24px 40px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none">
 <h2 style="margin: 8px 0 24px; text-align: center; font-family: {{fontFam}}; font-size: 28px; line-height: 1.2; font-weight: 500; color: {{T.ink}}">{{bookName}} {{ch}}</h2>
 <sc-if value="{{flowLayout}}" hint-placeholder-val="{{ true }}">
 <p style="{{proseStyle}}">
@@ -371,7 +371,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 
 <!-- Landing -->
 <sc-if value="{{dLanding}}" hint-placeholder-val="{{ true }}">
-<main style="padding: 64px 20px 128px; display: flex; flex-direction: column; gap: 32px">
+<main style="padding: calc(var(--rh-top, 44px) + 20px) 20px calc(var(--rh-bot, 18px) + 110px); display: flex; flex-direction: column; gap: 32px">
 <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
 <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">Discover</h1>
@@ -422,7 +422,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 
 <!-- Category and detail pages -->
 <sc-if value="{{dPage}}" hint-placeholder-val="{{ false }}">
-<header style="position: sticky; top: 0; z-index: 2; background: {{T.bg}}; padding: 52px 8px 8px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid {{dHeaderLine}}">
+<header style="position: sticky; top: 0; z-index: 2; background: {{T.bg}}; padding: calc(var(--rh-top, 44px) + 8px) 8px 8px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid {{dHeaderLine}}">
 <button aria-label="Back" onClick="{{dBack}}" style="{{iconBtn}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></button>
 <h1 style="margin: 0; flex-grow: 1; min-width: 0; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{dTitle}}</h1>
 <button aria-label="Search Discover" onClick="{{openDSearch}}" style="{{iconBtn}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></button>
@@ -600,7 +600,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 
 <!-- Landing -->
 <sc-if value="{{lLanding}}" hint-placeholder-val="{{ true }}">
-<main style="padding: 64px 20px 128px; display: flex; flex-direction: column; gap: 32px">
+<main style="padding: calc(var(--rh-top, 44px) + 20px) 20px calc(var(--rh-bot, 18px) + 110px); display: flex; flex-direction: column; gap: 32px">
 <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
 <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">My Library</h1>
@@ -688,7 +688,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 
 <!-- Sub pages -->
 <sc-if value="{{lPage}}" hint-placeholder-val="{{ false }}">
-<header style="position: sticky; top: 0; z-index: 2; background: {{T.bg}}; padding: 52px 8px 8px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid {{T.line}}">
+<header style="position: sticky; top: 0; z-index: 2; background: {{T.bg}}; padding: calc(var(--rh-top, 44px) + 8px) 8px 8px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid {{T.line}}">
 <button aria-label="Back" onClick="{{lBack}}" style="{{iconBtn}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></button>
 <h1 style="margin: 0; flex-grow: 1; min-width: 0; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{lTitle}}</h1>
 <sc-if value="{{isCollPage}}" hint-placeholder-val="{{ false }}"><button aria-label="Edit collection" onClick="{{editColl}}" style="{{iconBtn}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg></button></sc-if>
@@ -739,7 +739,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <div class="scroll" data-prof="1" style="position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; background: {{T.bg}}; color: {{T.ink}}">
 
 <sc-if value="{{pLanding}}" hint-placeholder-val="{{ true }}">
-<main style="padding: 64px 20px 120px; display: flex; flex-direction: column; gap: 28px">
+<main style="padding: calc(var(--rh-top, 44px) + 20px) 20px calc(var(--rh-bot, 18px) + 102px); display: flex; flex-direction: column; gap: 28px">
 <!-- Identity -->
 <section aria-label="Your profile" style="display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; align-items: center; gap: 16px">
@@ -808,7 +808,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 
 <!-- Profile sub-pages, built from blocks -->
 <sc-if value="{{pSub}}" hint-placeholder-val="{{ false }}">
-<header style="position: sticky; top: 0; z-index: 2; background: {{T.bg}}; padding: 52px 8px 8px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid {{T.line}}">
+<header style="position: sticky; top: 0; z-index: 2; background: {{T.bg}}; padding: calc(var(--rh-top, 44px) + 8px) 8px 8px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid {{T.line}}">
 <button aria-label="Back" onClick="{{pBack}}" style="{{iconBtn}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></button>
 <h1 style="margin: 0; font-size: 17px; font-weight: 700">{{pTitle}}</h1>
 </header>
@@ -846,7 +846,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 </sc-if>
 <sc-if value="{{b.isTime}}" hint-placeholder-val="{{ false }}">
 <label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-size: 15px; font-weight: 600">{{b.label}}
-<input type="time" value="{{b.value}}" onChange="{{b.change}}" disabled="{{b.disabled}}" style="height: 44px; border-radius: 10px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; padding: 0 10px; font-size: 15px; font-family: inherit; opacity: {{b.opacity}}"></label>
+<input type="time" value="{{b.value}}" onChange="{{b.change}}" disabled="{{b.disabled}}" style="height: 44px; border-radius: 10px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; padding: 0 10px; font-size: 16px; font-family: inherit; opacity: {{b.opacity}}"></label>
 </sc-if>
 <sc-if value="{{b.isInfo}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-bottom: 1px solid {{T.line}}"><span style="font-size: 14px; color: {{T.sub}}">{{b.label}}</span><span style="font-size: 14px; font-weight: 600; text-align: right">{{b.value}}</span></div>
@@ -886,7 +886,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 
 <!-- ===== OTHER TABS (not designed yet) ===== -->
 <sc-if value="{{onOther}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; padding: 64px 20px 120px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="position: absolute; inset: 0; padding: calc(var(--rh-top, 44px) + 20px) 20px calc(var(--rh-bot, 18px) + 102px); box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
 <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">{{tab}}</h1>
 <div style="flex-grow: 1; border: 1px dashed {{T.lineStrong}}; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center">
 <span style="font-size: 16px; font-weight: 700">{{tab}} isn’t designed yet</span>
@@ -898,7 +898,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 
 <!-- Rabbi floating button -->
 <sc-if value="{{showFab}}" hint-placeholder-val="{{ true }}">
-<button aria-label="Ask Rabbi" onClick="{{openRabbi}}" style="position: absolute; right: 20px; bottom: 104px; width: 56px; height: 56px; border-radius: 28px; border: none; background: {{T.inv}}; color: {{T.invInk}}; display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: {{T.shadow}}; z-index: 5">
+<button aria-label="Ask Rabbi" onClick="{{openRabbi}}" style="position: absolute; right: 20px; bottom: calc(var(--rh-bot, 18px) + 86px); width: 56px; height: 56px; border-radius: 28px; border: none; background: {{T.inv}}; color: {{T.invInk}}; display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: {{T.shadow}}; z-index: 5">
 <img src="{{L.rbMarkInv}}" alt="" style="display: block; height: 26px; width: auto">
 </button>
 </sc-if>
@@ -982,11 +982,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Conversation drawer (full screen only) -->
 <sc-if value="{{drawerOpen}}" hint-placeholder-val="{{ false }}">
 <button aria-label="Close conversations" onClick="{{closeDrawer}}" style="position: absolute; inset: 0; z-index: 2; border: none; padding: 0; background: {{T.scrim}}; cursor: default"></button>
-<nav aria-label="Conversations" style="position: absolute; top: 0; bottom: 0; left: 0; width: 84%; max-width: 320px; z-index: 3; background: {{T.surf}}; border-right: 1px solid {{T.line}}; box-shadow: {{T.shadow}}; display: flex; flex-direction: column; padding-top: 48px">
+<nav aria-label="Conversations" style="position: absolute; top: 0; bottom: 0; left: 0; width: 84%; max-width: 320px; z-index: 3; background: {{T.surf}}; border-right: 1px solid {{T.line}}; box-shadow: {{T.shadow}}; display: flex; flex-direction: column; padding-top: calc(var(--rh-top, 44px) + 4px)">
 <div style="padding: 8px 12px 8px 16px; display: flex; align-items: center; justify-content: space-between"><span style="font-size: 17px; font-weight: 700">Conversations</span><button aria-label="Close conversations" onClick="{{closeDrawer}}" style="{{iconBtn}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
 <div style="padding: 0 16px 12px; display: flex; flex-direction: column; gap: 8px">
 <button onClick="{{newChat}}" style="height: 44px; border-radius: 12px; border: none; background: {{T.inv}}; color: {{T.invInk}}; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M12 7v6"></path><path d="M9 10h6"></path></svg>New conversation</button>
-<label style="height: 40px; border-radius: 10px; background: {{T.surf2}}; display: flex; align-items: center; gap: 8px; padding: 0 10px; color: {{T.sub}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search conversations</span><input value="{{cvq}}" onChange="{{typeCvq}}" placeholder="Search conversations" style="flex-grow: 1; min-width: 0; border: none; background: transparent; color: {{T.ink}}; font-size: 15px; outline: none; height: 36px"></label>
+<label style="height: 40px; border-radius: 10px; background: {{T.surf2}}; display: flex; align-items: center; gap: 8px; padding: 0 10px; color: {{T.sub}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search conversations</span><input value="{{cvq}}" onChange="{{typeCvq}}" placeholder="Search conversations" style="flex-grow: 1; min-width: 0; border: none; background: transparent; color: {{T.ink}}; font-size: 16px; outline: none; height: 36px"></label>
 </div>
 <div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 0 8px 24px">
 <sc-if value="{{cvNone}}" hint-placeholder-val="{{ false }}"><p style="margin: 16px 8px; font-size: 14px; color: {{T.sub}}">No conversations match “{{cvq}}”.</p></sc-if>
@@ -994,7 +994,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <sc-if value="{{c.head}}" hint-placeholder-val="{{ false }}"><h3 style="margin: 14px 8px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{T.subtle}}">{{c.label}}</h3></sc-if>
 <sc-if value="{{c.item}}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{c.editing}}" hint-placeholder-val="{{ false }}">
-<form onSubmit="{{c.saveName}}" style="display: flex; gap: 6px; padding: 4px"><label style="flex-grow: 1; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Conversation name</span><input value="{{cvName}}" onChange="{{typeCvName}}" autoFocus="{{ true }}" maxLength="60" style="width: 100%; box-sizing: border-box; height: 40px; border-radius: 10px; border: 1px solid {{T.lineStrong}}; background: {{T.bg}}; color: {{T.ink}}; padding: 0 10px; font-size: 15px; font-family: inherit; outline-color: {{T.sub}}"></label><button type="submit" style="height: 40px; padding: 0 12px; border-radius: 10px; border: none; background: {{T.inv}}; color: {{T.invInk}}; font-size: 13px; font-weight: 700">Save</button></form>
+<form onSubmit="{{c.saveName}}" style="display: flex; gap: 6px; padding: 4px"><label style="flex-grow: 1; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Conversation name</span><input value="{{cvName}}" onChange="{{typeCvName}}" autoFocus="{{ true }}" maxLength="60" style="width: 100%; box-sizing: border-box; height: 40px; border-radius: 10px; border: 1px solid {{T.lineStrong}}; background: {{T.bg}}; color: {{T.ink}}; padding: 0 10px; font-size: 16px; font-family: inherit; outline-color: {{T.sub}}"></label><button type="submit" style="height: 40px; padding: 0 12px; border-radius: 10px; border: none; background: {{T.inv}}; color: {{T.invInk}}; font-size: 13px; font-weight: 700">Save</button></form>
 </sc-if>
 <sc-if value="{{c.confirm}}" hint-placeholder-val="{{ false }}">
 <div style="margin: 4px; padding: 10px; border-radius: 10px; background: {{T.surf2}}; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; line-height: 1.4">Delete “{{c.title}}”? This can’t be undone.</span><div style="display: flex; gap: 6px"><button onClick="{{c.cancelDel}}" style="flex: 1; height: 36px; border-radius: 10px; border: 1px solid {{T.line}}; background: transparent; color: {{T.ink}}; font-size: 13px; font-weight: 700">Keep</button><button onClick="{{c.doDel}}" style="flex: 1; height: 36px; border-radius: 10px; border: none; background: {{T.danger}}; color: {{T.onDanger}}; font-size: 13px; font-weight: 700">Delete</button></div></div>
@@ -1017,7 +1017,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Bible navigator: book → chapter → verse -->
 <sc-if value="{{sNav}}" hint-placeholder-val="{{ false }}">
 <section aria-label="Choose a passage" style="position: absolute; inset: 0; z-index: 12; background: {{T.bg}}; color: {{T.ink}}; display: flex; flex-direction: column">
-<header style="padding: 52px 8px 0; display: flex; align-items: center; gap: 4px; flex-shrink: 0">
+<header style="padding: calc(var(--rh-top, 44px) + 8px) 8px 0; display: flex; align-items: center; gap: 4px; flex-shrink: 0">
 <button aria-label="Back" onClick="{{navBack}}" style="{{iconBtn}}; visibility: {{navBackVis}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></button>
 <h2 style="margin: 0; flex-grow: 1; text-align: center; font-size: 17px; font-weight: 700">{{navTitle}}</h2>
 <button aria-label="Close" onClick="{{closeSheet}}" style="{{iconBtn}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
@@ -1027,7 +1027,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <button onClick="{{st.go}}" disabled="{{st.disabled}}" style="{{st.style}}"><span style="font-size: 11px; font-weight: 600; opacity: 0.8">{{st.k}}</span><span style="font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%">{{st.v}}</span></button>
 </sc-for>
 </nav>
-<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 16px 20px 32px">
+<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 16px 20px calc(var(--rh-bot, 18px) + 14px)">
 <sc-if value="{{stBooks}}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{testaments}}" as="tg" hint-placeholder-count="2">
 <h3 style="margin: 8px 0 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: {{T.sub}}">{{tg.name}}</h3>
@@ -1053,7 +1053,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Translation dropdown -->
 <sc-if value="{{sTr}}" hint-placeholder-val="{{ false }}">
 <button aria-label="Close translations" onClick="{{closeSheet}}" style="position: absolute; inset: 0; z-index: 12; border: none; padding: 0; background: {{T.scrim}}; cursor: default"></button>
-<section aria-label="Translations" style="position: absolute; top: 150px; left: 20px; right: 20px; z-index: 13; background: {{T.surf}}; color: {{T.ink}}; border: 1px solid {{T.line}}; border-radius: 16px; box-shadow: {{T.shadow}}; padding: 8px; display: flex; flex-direction: column; max-height: 520px; overflow-y: auto">
+<section aria-label="Translations" style="position: absolute; top: calc(var(--rh-top, 44px) + 106px); left: 20px; right: 20px; z-index: 13; background: {{T.surf}}; color: {{T.ink}}; border: 1px solid {{T.line}}; border-radius: 16px; box-shadow: {{T.shadow}}; padding: 8px; display: flex; flex-direction: column; max-height: 520px; overflow-y: auto">
 <sc-for list="{{trList}}" as="t" hint-placeholder-count="4">
 <button onClick="{{t.pick}}" aria-current="{{t.cur}}" style="{{t.style}}">
 <span style="width: 48px; font-size: 14px; font-weight: 700; flex-shrink: 0">{{t.id}}</span>
@@ -1071,7 +1071,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Search -->
 <sc-if value="{{sSearch}}" hint-placeholder-val="{{ false }}">
 <section aria-label="Search the Bible" style="position: absolute; inset: 0; z-index: 12; background: {{T.bg}}; color: {{T.ink}}; display: flex; flex-direction: column">
-<form onSubmit="{{noSubmit}}" style="padding: 52px 8px 12px 20px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid {{T.line}}; flex-shrink: 0">
+<form onSubmit="{{noSubmit}}" style="padding: calc(var(--rh-top, 44px) + 8px) 8px 12px 20px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid {{T.line}}; flex-shrink: 0">
 <label style="flex-grow: 1; min-width: 0; height: 48px; border-radius: 12px; background: {{T.surf2}}; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: {{T.sub}}">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
 <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search books, references or words</span>
@@ -1079,7 +1079,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 </label>
 <button type="button" onClick="{{closeSheet}}" style="height: 44px; border: none; background: transparent; color: {{T.ink}}; font-size: 15px; font-weight: 600; padding: 0 12px">Cancel</button>
 </form>
-<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 16px 20px 32px; display: flex; flex-direction: column; gap: 8px">
+<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 16px 20px calc(var(--rh-bot, 18px) + 14px); display: flex; flex-direction: column; gap: 8px">
 <sc-if value="{{qEmpty}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: {{T.sub}}">Search for a book, a reference like John 3:16, or words and phrases. This prototype searches the full text of the {{trName}}.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
@@ -1106,7 +1106,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Reader settings -->
 <sc-if value="{{sSettings}}" hint-placeholder-val="{{ false }}">
 <button aria-label="Close settings" onClick="{{closeSheet}}" style="position: absolute; inset: 0; z-index: 12; border: none; padding: 0; background: {{T.scrim}}; cursor: default"></button>
-<section aria-label="Reader settings" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 13; background: {{T.surf}}; color: {{T.ink}}; border-radius: 24px 24px 0 0; padding: 8px 20px 32px; display: flex; flex-direction: column; gap: 16px; box-shadow: {{T.shadow}}">
+<section aria-label="Reader settings" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 13; background: {{T.surf}}; color: {{T.ink}}; border-radius: 24px 24px 0 0; padding: 8px 20px calc(var(--rh-bot, 18px) + 14px); display: flex; flex-direction: column; gap: 16px; box-shadow: {{T.shadow}}">
 <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: {{T.accent}}"></span>
 <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Reading appearance</h2><button aria-label="Close" onClick="{{closeSheet}}" style="{{iconBtn}}; margin-right: -10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
@@ -1136,7 +1136,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Note editor -->
 <sc-if value="{{sNote}}" hint-placeholder-val="{{ false }}">
 <button aria-label="Close note" onClick="{{closeSheet}}" style="position: absolute; inset: 0; z-index: 12; border: none; padding: 0; background: {{T.scrim}}; cursor: default"></button>
-<section aria-label="Note" style="position: absolute; left: 0; right: 0; top: 140px; bottom: 0; z-index: 13; background: {{T.surf}}; color: {{T.ink}}; border-radius: 24px 24px 0 0; padding: 20px 20px 32px; display: flex; flex-direction: column; gap: 12px">
+<section aria-label="Note" style="position: absolute; left: 0; right: 0; top: calc(var(--rh-top, 44px) + 96px); bottom: 0; z-index: 13; background: {{T.surf}}; color: {{T.ink}}; border-radius: 24px 24px 0 0; padding: 20px 20px calc(var(--rh-bot, 18px) + 14px); display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <button onClick="{{closeSheet}}" style="height: 44px; border: none; background: transparent; color: {{T.sub}}; font-size: 15px; font-weight: 600; padding: 0">Cancel</button>
 <h2 style="margin: 0; font-size: 16px; font-weight: 700">Note · {{noteRef}}</h2>
@@ -1152,7 +1152,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Share -->
 <sc-if value="{{sShare}}" hint-placeholder-val="{{ false }}">
 <button aria-label="Close share" onClick="{{closeSheet}}" style="position: absolute; inset: 0; z-index: 12; border: none; padding: 0; background: {{T.scrim}}; cursor: default"></button>
-<section aria-label="Share" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 13; background: {{T.surf}}; color: {{T.ink}}; border-radius: 24px 24px 0 0; padding: 8px 20px 32px; display: flex; flex-direction: column; gap: 16px">
+<section aria-label="Share" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 13; background: {{T.surf}}; color: {{T.ink}}; border-radius: 24px 24px 0 0; padding: 8px 20px calc(var(--rh-bot, 18px) + 14px); display: flex; flex-direction: column; gap: 16px">
 <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: {{T.accent}}"></span>
 <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Share</h2><button aria-label="Close" onClick="{{closeSheet}}" style="{{iconBtn}}; margin-right: -10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
 <figure style="margin: 0; border-radius: 16px; background: {{T.strong}}; color: {{T.onStrong}}; padding: 24px; display: flex; flex-direction: column; gap: 16px">
@@ -1169,7 +1169,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Discover search -->
 <sc-if value="{{sDSearch}}" hint-placeholder-val="{{ false }}">
 <section aria-label="Search Discover" style="position: absolute; inset: 0; z-index: 12; background: {{T.bg}}; color: {{T.ink}}; display: flex; flex-direction: column">
-<form onSubmit="{{noSubmit}}" style="padding: 52px 8px 12px 20px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid {{T.line}}; flex-shrink: 0">
+<form onSubmit="{{noSubmit}}" style="padding: calc(var(--rh-top, 44px) + 8px) 8px 12px 20px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid {{T.line}}; flex-shrink: 0">
 <label style="flex-grow: 1; min-width: 0; height: 48px; border-radius: 12px; background: {{T.surf2}}; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: {{T.sub}}">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
 <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search devotionals, plans, teachings and collections</span>
@@ -1177,7 +1177,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 </label>
 <button type="button" onClick="{{closeSheet}}" style="height: 44px; border: none; background: transparent; color: {{T.ink}}; font-size: 15px; font-weight: 600; padding: 0 12px">Cancel</button>
 </form>
-<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 16px 20px 32px; display: flex; flex-direction: column; gap: 4px">
+<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 16px 20px calc(var(--rh-bot, 18px) + 14px); display: flex; flex-direction: column; gap: 4px">
 <sc-if value="{{dqEmpty}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: {{T.sub}}">Search across Devotionals, Reading Plans, Teachings and Scripture Collections.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
@@ -1208,7 +1208,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Library: collection editor -->
 <sc-if value="{{sCollEdit}}" hint-placeholder-val="{{ false }}">
 <button aria-label="Close" onClick="{{closeSheet}}" style="position: absolute; inset: 0; z-index: 14; border: none; padding: 0; background: {{T.scrim}}; cursor: default"></button>
-<form onSubmit="{{saveColl}}" aria-label="{{ceTitle}}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; background: {{T.surf}}; color: {{T.ink}}; border-radius: 24px 24px 0 0; padding: 8px 20px 32px; display: flex; flex-direction: column; gap: 14px">
+<form onSubmit="{{saveColl}}" aria-label="{{ceTitle}}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; background: {{T.surf}}; color: {{T.ink}}; border-radius: 24px 24px 0 0; padding: 8px 20px calc(var(--rh-bot, 18px) + 14px); display: flex; flex-direction: column; gap: 14px">
 <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: {{T.accent}}"></span>
 <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 17px; font-weight: 700">{{ceTitle}}</h2><button type="button" aria-label="Close" onClick="{{closeSheet}}" style="{{iconBtn}}; margin-right: -10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Name
@@ -1253,7 +1253,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Library search -->
 <sc-if value="{{sLSearch}}" hint-placeholder-val="{{ false }}">
 <section aria-label="Search your library" style="position: absolute; inset: 0; z-index: 12; background: {{T.bg}}; color: {{T.ink}}; display: flex; flex-direction: column">
-<form onSubmit="{{noSubmit}}" style="padding: 52px 8px 12px 20px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid {{T.line}}; flex-shrink: 0">
+<form onSubmit="{{noSubmit}}" style="padding: calc(var(--rh-top, 44px) + 8px) 8px 12px 20px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid {{T.line}}; flex-shrink: 0">
 <label style="flex-grow: 1; min-width: 0; height: 48px; border-radius: 12px; background: {{T.surf2}}; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: {{T.sub}}">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
 <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search your library</span>
@@ -1261,7 +1261,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 </label>
 <button type="button" onClick="{{closeSheet}}" style="height: 44px; border: none; background: transparent; color: {{T.ink}}; font-size: 15px; font-weight: 600; padding: 0 12px">Cancel</button>
 </form>
-<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 8px 20px 32px; display: flex; flex-direction: column">
+<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 8px 20px calc(var(--rh-bot, 18px) + 14px); display: flex; flex-direction: column">
 <sc-if value="{{lqEmpty}}" hint-placeholder-val="{{ true }}"><p style="margin: 8px 0; font-size: 14px; line-height: 1.5; color: {{T.sub}}">Search your bookmarks, highlights, notes, saved resources and collections.</p></sc-if>
 <sc-for list="{{lqRows}}" as="r" hint-placeholder-count="0">
 <sc-if value="{{r.head}}" hint-placeholder-val="{{ false }}"><h3 style="margin: 16px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{T.sub}}">{{r.label}}</h3></sc-if>
@@ -1280,12 +1280,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Profile: edit profile -->
 <sc-if value="{{sEditProfile}}" hint-placeholder-val="{{ false }}">
 <form onSubmit="{{saveProfile}}" aria-label="Edit profile" style="position: absolute; inset: 0; z-index: 15; background: {{T.bg}}; color: {{T.ink}}; display: flex; flex-direction: column">
-<header style="padding: 52px 12px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid {{T.line}}">
+<header style="padding: calc(var(--rh-top, 44px) + 8px) 12px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid {{T.line}}">
 <button type="button" onClick="{{closeSheet}}" style="height: 44px; border: none; background: transparent; color: {{T.sub}}; font-size: 15px; font-weight: 600; padding: 0 8px">Cancel</button>
 <h2 style="margin: 0; font-size: 17px; font-weight: 700">Edit profile</h2>
 <button type="submit" disabled="{{epInvalid}}" style="height: 40px; padding: 0 16px; border-radius: 12px; border: none; background: {{T.inv}}; color: {{T.invInk}}; font-size: 14px; font-weight: 700; opacity: {{epOpacity}}">Save</button>
 </header>
-<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 24px 20px 40px; display: flex; flex-direction: column; gap: 20px">
+<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 24px 20px calc(var(--rh-bot, 18px) + 22px); display: flex; flex-direction: column; gap: 20px">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
 <span style="{{epAvatarStyle}}"><sc-if value="{{epHasPhoto}}" hint-placeholder-val="{{ false }}"><img src="{{epPhoto}}" alt="New profile photo" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if><sc-if value="{{epNoPhoto}}" hint-placeholder-val="{{ true }}">{{epInitials}}</sc-if></span>
 <div style="display: flex; gap: 8px">
@@ -1308,10 +1308,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Profile: create account / sign in -->
 <sc-if value="{{sAuth}}" hint-placeholder-val="{{ false }}">
 <form onSubmit="{{submitAuth}}" aria-label="{{authTitle}}" style="position: absolute; inset: 0; z-index: 15; background: {{T.bg}}; color: {{T.ink}}; display: flex; flex-direction: column">
-<header style="padding: 52px 8px 8px; display: flex; align-items: center; gap: 4px">
+<header style="padding: calc(var(--rh-top, 44px) + 8px) 8px 8px; display: flex; align-items: center; gap: 4px">
 <button type="button" aria-label="Close" onClick="{{closeSheet}}" style="{{iconBtn}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
 </header>
-<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 8px 20px 40px; display: flex; flex-direction: column; gap: 16px">
+<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 8px 20px calc(var(--rh-bot, 18px) + 22px); display: flex; flex-direction: column; gap: 16px">
 <img src="{{L.rhFull}}" alt="RHEMA" style="display: block; width: 92px; height: auto">
 <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700">{{authTitle}}</h2>
 <p style="margin: 0; font-size: 14px; line-height: 1.5; color: {{T.sub}}">Your guest bookmarks, highlights, notes, collections and reading progress will be linked to this account.</p>
@@ -1329,7 +1329,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Audio settings popover -->
 <sc-if value="{{sApSet}}" hint-placeholder-val="{{ false }}">
 <button aria-label="Close audio settings" onClick="{{closeSheet}}" style="position: absolute; inset: 0; z-index: 12; border: none; padding: 0; background: {{T.scrim}}; cursor: default"></button>
-<section aria-label="Audio settings" style="position: absolute; top: 252px; left: 12px; right: 12px; z-index: 13; background: {{T.surf}}; color: {{T.ink}}; border: 1px solid {{T.line}}; border-radius: 16px; box-shadow: {{T.shadow}}; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 14px; max-height: 560px; overflow-y: auto">
+<section aria-label="Audio settings" style="position: absolute; top: calc(var(--rh-top, 44px) + 208px); left: 12px; right: 12px; z-index: 13; background: {{T.surf}}; color: {{T.ink}}; border: 1px solid {{T.line}}; border-radius: 16px; box-shadow: {{T.shadow}}; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 14px; max-height: 560px; overflow-y: auto">
 <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 16px; font-weight: 700">Audio settings</h2><button aria-label="Close" onClick="{{closeSheet}}" style="{{iconBtn}}; margin-right: -10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: {{T.sub}}">Playback speed</span>
 <div role="radiogroup" aria-label="Playback speed" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; background: {{T.surf2}}; border-radius: 12px; padding: 3px">
@@ -1391,12 +1391,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Prayer setup -->
 <sc-if value="{{sPrayer}}" hint-placeholder-val="{{ false }}">
 <section aria-label="Prayer" style="position: absolute; inset: 0; z-index: 16; background: {{T.bg}}; color: {{T.ink}}; display: flex; flex-direction: column">
-<header style="padding: 52px 8px 8px; display: flex; align-items: center; gap: 4px">
+<header style="padding: calc(var(--rh-top, 44px) + 8px) 8px 8px; display: flex; align-items: center; gap: 4px">
 <button aria-label="Close prayer" onClick="{{closeSheet}}" style="{{iconBtn}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
 <h1 style="margin: 0; font-size: 17px; font-weight: 700; flex-grow: 1">Prayer</h1>
 <button aria-label="About phone lockdown" onClick="{{openPrInfo}}" style="{{iconBtn}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg></button>
 </header>
-<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 8px 20px 40px; display: flex; flex-direction: column; gap: 24px">
+<div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 8px 20px calc(var(--rh-bot, 18px) + 22px); display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Set aside time to pray</h2><p style="margin: 0; font-size: 15px; line-height: 1.5; color: {{T.sub}}">RHEMA keeps the screen calm and focused until your time is complete.</p></div>
 <div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 14px; font-weight: 700">Duration</span>
 <div role="radiogroup" aria-label="Duration" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
@@ -1438,7 +1438,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Prayer reminder editor -->
 <sc-if value="{{sPrRem}}" hint-placeholder-val="{{ false }}">
 <button aria-label="Close" onClick="{{prRemClose}}" style="position: absolute; inset: 0; z-index: 17; border: none; padding: 0; background: {{T.scrim}}; cursor: default"></button>
-<section aria-label="Prayer reminder" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 18; background: {{T.surf}}; color: {{T.ink}}; border-radius: 24px 24px 0 0; padding: 8px 20px 32px; display: flex; flex-direction: column; gap: 16px">
+<section aria-label="Prayer reminder" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 18; background: {{T.surf}}; color: {{T.ink}}; border-radius: 24px 24px 0 0; padding: 8px 20px calc(var(--rh-bot, 18px) + 14px); display: flex; flex-direction: column; gap: 16px">
 <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: {{T.accent}}"></span>
 <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 17px; font-weight: 700">{{prRemTitle}}</h2><button aria-label="Close" onClick="{{prRemClose}}" style="{{iconBtn}}; margin-right: -10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
 <label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600">Time<input type="time" value="{{prEdTime}}" onChange="{{prEdTimeChange}}" style="height: 48px; border-radius: 12px; border: 1px solid {{T.lineStrong}}; background: {{T.bg}}; color: {{T.ink}}; padding: 0 12px; font-size: 17px; font-family: inherit"></label>
@@ -1462,7 +1462,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <section aria-label="Prayer session" style="position: absolute; inset: 0; z-index: 40; background: {{pr.bg}}; color: {{pr.ink}}; overflow: hidden; display: flex; flex-direction: column; align-items: center; user-select: none">
 <span aria-hidden="true" style="position: absolute; width: 520px; height: 520px; left: 50%; top: 46%; margin: -260px 0 0 -260px; border-radius: 50%; background: radial-gradient(circle, {{pr.glowA}} 0%, transparent 62%); animation: {{pr.anim}}; filter: blur(8px)"></span>
 <span aria-hidden="true" style="position: absolute; width: 380px; height: 380px; left: 50%; top: 58%; margin: -190px 0 0 -120px; border-radius: 50%; background: radial-gradient(circle, {{pr.glowB}} 0%, transparent 65%); animation: {{pr.anim}}; animation-delay: -2s; filter: blur(10px)"></span>
-<div style="position: relative; z-index: 1; width: 100%; box-sizing: border-box; padding: 56px 20px 0; display: flex; justify-content: space-between; align-items: center">
+<div style="position: relative; z-index: 1; width: 100%; box-sizing: border-box; padding: calc(var(--rh-top, 44px) + 12px) 20px 0; display: flex; justify-content: space-between; align-items: center">
 <span style="display: flex; align-items: center; gap: 10px"><img src="{{pr.logo}}" alt="RHEMA" style="display: block; height: 20px; width: auto; opacity: 0.9"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.2em; color: {{pr.sub}}">PRAYER</span></span>
 <button onClick="{{openPrInfo}}" style="height: 32px; padding: 0 10px; border-radius: 16px; border: 1px solid {{pr.line}}; background: transparent; color: {{pr.sub}}; font-size: 12px; font-weight: 600">{{pr.lockLabel}}</button>
 </div>
@@ -1503,7 +1503,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <!-- Phone lockdown: what this build can and cannot do -->
 <sc-if value="{{sPrInfo}}" hint-placeholder-val="{{ false }}">
 <button aria-label="Close" onClick="{{closePrInfo}}" style="position: absolute; inset: 0; z-index: 44; border: none; padding: 0; background: {{T.scrim}}; cursor: default"></button>
-<section aria-label="About phone lockdown" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 82%; z-index: 45; background: {{T.surf}}; color: {{T.ink}}; border-radius: 24px 24px 0 0; padding: 8px 20px 32px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
+<section aria-label="About phone lockdown" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 82%; z-index: 45; background: {{T.surf}}; color: {{T.ink}}; border-radius: 24px 24px 0 0; padding: 8px 20px calc(var(--rh-bot, 18px) + 14px); display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
 <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: {{T.accent}}"></span>
 <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Focus and phone lockdown</h2><button aria-label="Close" onClick="{{closePrInfo}}" style="{{iconBtn}}; margin-right: -10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
 <p style="margin: 0; font-size: 14px; line-height: 1.55">This prototype runs in a browser, which cannot lock your phone. During prayer it does what a web app legitimately can:</p>
@@ -1522,7 +1522,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 </sc-if>
 <!-- Toast -->
 <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
-<div role="status" style="position: absolute; left: 20px; right: 20px; top: 56px; z-index: 20; background: {{T.inv}}; color: {{T.invInk}}; border-radius: 12px; padding: 12px 16px; font-size: 14px; line-height: 1.4; box-shadow: {{T.shadow}}">{{toast}}</div>
+<div role="status" style="position: absolute; left: 20px; right: 20px; top: calc(var(--rh-top, 44px) + 12px); z-index: 20; background: {{T.inv}}; color: {{T.invInk}}; border-radius: 12px; padding: 12px 16px; font-size: 14px; line-height: 1.4; box-shadow: {{T.shadow}}">{{toast}}</div>
 </sc-if>
 
 </div>
@@ -1648,6 +1648,7 @@ class Component extends DCLogic {
   componentDidMount() {
     try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) { const sv = { ...(saved.saved || {}) }; Object.keys(saved.savedDevos || {}).forEach((id) => { sv['dev:' + id] = sv['dev:' + id] || Date.now(); }); delete saved.savedDevos; this.setState({ ...saved, saved: sv, set: { ...this.state.set, ...(saved.set || {}) }, cv: null }); } } catch (e) {}
     this.load('KJV');
+    { const S = this.svc(); if (S && S.nav) S.nav.attach(() => this.backStep()); }
     this.spT = setTimeout(() => this.setState({ splashDone: true }), 1100);
     this.spT2 = setTimeout(() => this.setState({ splashTimeout: true }), 6000);
     setTimeout(() => this.load(this.state.tr), 0);
@@ -1655,7 +1656,7 @@ class Component extends DCLogic {
     this.rot = setInterval(() => { if (!this.held && this.state.tab === 'Home') this.setState({ slide: (this.state.slide + 1) % 3 }); }, 6000);
     try { const ss = window.speechSynthesis; if (ss) { this.vcf = () => this.forceUpdate(); ss.addEventListener ? ss.addEventListener('voiceschanged', this.vcf) : (ss.onvoiceschanged = this.vcf); } } catch (e) {}
     try { if ('mediaSession' in navigator) { const ms = navigator.mediaSession; ms.setActionHandler('play', () => this.auToggle()); ms.setActionHandler('pause', () => this.auPause()); ms.setActionHandler('nexttrack', () => this.auSkip(1)); ms.setActionHandler('previoustrack', () => this.auSkip(-1)); } } catch (e) {}
-    this.visf = () => { const p = this.state.prayer; if (document.hidden && p && p.phase === 'run') this.setState({ prayer: { ...p, away: (p.away || 0) + 1 } }); };
+    this.visf = () => { if (!document.hidden && this.actx && this.fs && this.actx.state !== 'running') { try { this.actx.resume(); } catch (e) {} } const p = this.state.prayer; if (document.hidden && p && p.phase === 'run') this.setState({ prayer: { ...p, away: (p.away || 0) + 1 } }); };
     try { document.addEventListener('visibilitychange', this.visf); } catch (e) {}
     this.nt = setInterval(() => this.notifCheck(), 20000);
     this.tick = setInterval(() => {
@@ -1668,7 +1669,7 @@ class Component extends DCLogic {
       if (Object.keys(up).length) this.setState(up);
     }, 1000);
   }
-  componentWillUnmount() { clearTimeout(this.spT); clearTimeout(this.spT2); clearInterval(this.nt); try { document.removeEventListener('visibilitychange', this.visf); window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.fsStop(true); clearInterval(this.rot); clearInterval(this.tick); clearTimeout(this.tt); clearTimeout(this.rt); clearTimeout(this.ft); }
+  componentWillUnmount() { { const S = this.svc(); if (S && S.nav) S.nav.detach(); } clearTimeout(this.spT); clearTimeout(this.spT2); clearInterval(this.nt); try { document.removeEventListener('visibilitychange', this.visf); window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.fsStop(true); clearInterval(this.rot); clearInterval(this.tick); clearTimeout(this.tt); clearTimeout(this.rt); clearTimeout(this.ft); }
   placeMenu() {
     const s = this.state, scr = this.screenEl || this.screenRef.current || document.querySelector('[data-screen]'), rd = this.readEl || this.readRef.current || document.querySelector('[data-reader]');
     if (!s.sel || !scr || !rd) { if (s.menu) this.setState({ menu: null }); return; }
@@ -1689,6 +1690,7 @@ class Component extends DCLogic {
     if (p.top !== m.top || p.hidden !== m.hidden || p.caret !== m.caret || p.below !== m.below) this.setState({ menu: m });
   }
   componentDidUpdate() {
+    { const S = this.svc(); if (S && S.nav) S.nav.sync(this.navDepth()); }
     const sk = this.state.sel ? this.state.bk + '.' + this.state.ch + '.' + this.state.sel.a + '-' + this.state.sel.b + '.' + this.state.set.layout + this.state.set.size : '';
     if (sk !== this.placedFor) { this.placedFor = sk; requestAnimationFrame(() => this.placeMenu()); }
     const el = this.logRef.current; if (el) el.scrollTop = el.scrollHeight;
@@ -1709,6 +1711,37 @@ class Component extends DCLogic {
     this.loadingNow = tr; this.setState({ loading: tr });
     fetch(t.url).then((r) => r.json()).then((j) => { const ps = j.b[18] && j.b[18][1][118]; if (ps) j.b[18][1][118] = ps.map((v) => v.replace(/^[\u0590-\u05FF]+\s+[A-Z]+\.?\s*/, '')); this.data[tr] = j.b; this.loadingNow = null; this.setState({ loading: null, ver: this.state.ver + 1 }); })
       .catch(() => { this.loadingNow = null; this.setState({ loading: null, loadErr: tr }); this.say('Couldn’t load the ' + t.name + '. Check your connection.'); });
+  }
+  // Services bridge: present in the real app (src/services), absent on the design canvas.
+  svc() { return this.props.services || null; }
+  notify(title, body) {
+    const S = this.svc();
+    if (S && S.notify) { S.notify(title, body); return; }
+    try { new Notification(title, { body }); } catch (e) {}
+  }
+  // How many layers are open above the current tab's root (0 = nothing to go back from).
+  navDepth() {
+    const s = this.state, p = s.prayer, dv = s.dv || {}, lv = s.lv || {};
+    return (s.drawer ? 1 : 0) + (s.prInfo ? 1 : 0) + (s.sheet ? 1 : 0) + (s.sel ? 1 : 0) + (s.rabbi ? 1 : 0)
+      + (p ? 1 : 0) + (dv.page ? 1 : 0) + (dv.item ? 1 : 0) + (lv.page ? 1 : 0) + (s.pv ? 1 : 0) + (s.tab !== 'Home' ? 1 : 0);
+  }
+  // Phone back button / browser back: close the top layer, as its own Back or Close button would.
+  backStep() {
+    const s = this.state, p = s.prayer, dv = s.dv || {}, lv = s.lv || {};
+    if (s.drawer) return this.setState({ drawer: false, cvEdit: null, cvAsk: null });
+    if (s.prInfo) return this.setState({ prInfo: false });
+    if (p && (p.phase === 'run' || p.phase === 'paused')) return; // a prayer session ends only from its own controls
+    if (s.sheet === 'prrem') return this.setState({ sheet: 'prayer', prEd: null });
+    if (s.sheet === 'nav' && s.navStage !== 'books') return this.setState({ navStage: s.navStage === 'verses' ? 'chapters' : 'books' });
+    if (s.sheet) return this.setState({ sheet: null });
+    if (s.sel) return this.setState({ sel: null, anchor: null });
+    if (s.rabbi) return this.setState({ rabbi: false, full: false });
+    if (p) return this.setState({ prayer: null });
+    if (dv.item) return this.setState({ dv: { page: dv.page, item: null } });
+    if (dv.page) return this.setState({ dv: { page: null, item: null } });
+    if (lv.page) return this.setState({ lv: { page: null, id: null } });
+    if (s.pv) return this.setState({ pv: null, pAsk: null });
+    if (s.tab !== 'Home') this.go('Home');
   }
   say(msg) { clearTimeout(this.tt); this.setState({ toast: msg }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
   go(tab) { this.setState({ tab, rabbi: false, sheet: null }); if (tab === 'Bible') { this.pendingV = this.state.cv || 'top'; this.logRead(this.state.bk, this.state.ch); } }
@@ -2363,6 +2396,7 @@ class Component extends DCLogic {
     const def = FOCUS.find((f) => f.id === id); if (!def || !def.gen) return;
     let ctx; try { ctx = this.actx || (this.actx = new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { this.say('Audio isn’t available in this browser.'); return; }
     if (ctx.state === 'suspended') ctx.resume();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     this.fsStop(true);
     const out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
     const nodes = [], vol = ((this.state.focus || {}).vol) ?? 0.5;
@@ -2421,7 +2455,7 @@ class Component extends DCLogic {
     this.setState({ prayer: { ...p, phase: 'done', left: 0 }, prLog: [...(this.state.prLog || []), { at: Date.now(), mins }] });
     this.prLock(false);
     const N = this.state.notif || {};
-    if (N.prayerDone && typeof Notification !== 'undefined' && Notification.permission === 'granted') { try { new Notification('Prayer complete', { body: 'You prayed for ' + mins + ' minutes. Amen.' }); } catch (e) {} }
+    if (N.prayerDone && typeof Notification !== 'undefined' && Notification.permission === 'granted') { try { this.notify('Prayer complete', 'You prayed for ' + mins + ' minutes. Amen.'); } catch (e) {} }
   }
 
   // ================= NOTIFICATIONS =================
@@ -2440,7 +2474,7 @@ class Component extends DCLogic {
   notifCheck() {
     const s = this.state, N = s.notif || {}; if (this.notifPerm() !== 'granted') return;
     const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'), day = this.dayKey(), dow = now.getDay();
-    const fired = this.fired || (this.fired = {}), fire = (key, title, body) => { const k = day + key; if (fired[k]) return; fired[k] = 1; try { new Notification(title, { body }); } catch (e) {} };
+    const fired = this.fired || (this.fired = {}), fire = (key, title, body) => { const k = day + key; if (fired[k]) return; fired[k] = 1; this.notify(title, body); };
     const readToday = ((s.readDays || {})[day] || []).length > 0;
     if (N.prayer) (s.prRem || []).forEach((r) => { if (r.on && r.time === hm && r.days.includes(dow)) fire('pr' + r.id, 'Time to pray', r.mins + '-minute prayer · tap to begin'); });
     if (N.plans && (N.plansTime || '07:00') === hm && Object.values(s.plansState || {}).some((p) => p.started)) fire('plan', 'Today’s reading is waiting', 'Continue your reading plan in RHEMA');
@@ -2578,8 +2612,8 @@ class Component extends DCLogic {
       fbShow, fpOpen: fbShow && !!F.open, fpOpenStr: F.open ? 'true' : 'false', fsPlaying, fsIdle: !fsPlaying,
       fbAria: fsPlaying && fsSel ? 'Focus sound playing: ' + fsSel.name : 'Focus sounds',
       fbToggle: () => this.setState({ focus: { ...F, open: !F.open } }), fpClose: () => this.setState({ focus: { ...F, open: false } }),
-      fbStyle: 'position: absolute; right: ' + right + 'px; bottom: ' + bottom + 'px; z-index: 6; width: 40px; height: 40px; border-radius: 20px; border: 1px solid ' + T.line + '; background: ' + (fsPlaying ? T.inv : T.surf) + '; color: ' + (fsPlaying ? T.invInk : T.sub) + '; box-shadow: 0 4px 14px rgba(20,22,28,0.12); display: flex; align-items: center; justify-content: center; padding: 0; opacity: 0.96',
-      fpStyle: 'position: absolute; right: 12px; bottom: ' + (bottom + 50) + 'px; z-index: 7; width: 300px; max-width: calc(100% - 24px); box-sizing: border-box; background: ' + T.surf + '; color: ' + T.ink + '; border: 1px solid ' + T.line + '; border-radius: 16px; box-shadow: ' + T.shadow + '; padding: 6px 4px 10px; max-height: 470px; overflow-y: auto',
+      fbStyle: 'position: absolute; right: ' + right + 'px; bottom: calc(var(--rh-bot, 18px) + ' + (bottom - 18) + 'px); z-index: 6; width: 40px; height: 40px; border-radius: 20px; border: 1px solid ' + T.line + '; background: ' + (fsPlaying ? T.inv : T.surf) + '; color: ' + (fsPlaying ? T.invInk : T.sub) + '; box-shadow: 0 4px 14px rgba(20,22,28,0.12); display: flex; align-items: center; justify-content: center; padding: 0; opacity: 0.96',
+      fpStyle: 'position: absolute; right: 12px; bottom: calc(var(--rh-bot, 18px) + ' + (bottom + 32) + 'px); z-index: 7; width: 300px; max-width: calc(100% - 24px); box-sizing: border-box; background: ' + T.surf + '; color: ' + T.ink + '; border: 1px solid ' + T.line + '; border-radius: 16px; box-shadow: ' + T.shadow + '; padding: 6px 4px 10px; max-height: 470px; overflow-y: auto',
       fsRows, fsPlayLabel: fsPlaying ? 'Pause focus sound' : 'Play focus sound', fsNoSel: false, fsBtnOp: '1',
       fsToggle: () => fsPlaying ? this.fsStop() : this.fsStart(F.id || 'pad'),
       fsVolPct: Math.round(((F.vol ?? 0.5)) * 100), fsVolChange: (e) => this.fsVol(Number(e.target.value) / 100),
@@ -2806,7 +2840,7 @@ class Component extends DCLogic {
       togglePlay: () => this.setState({ playing: !s.playing }),
       elapsed: mm + ':' + ss, audioPct: Math.round(s.secs / 196 * 100) + '%',
       screenBg: T.bg,
-      navStyle: 'position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: ' + NT.bg + '; border-top: 1px solid ' + NT.line + '; padding: 6px 4px 24px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))',
+      navStyle: 'position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: ' + NT.bg + '; border-top: 1px solid ' + NT.line + '; padding: 6px 4px calc(var(--rh-bot, 18px) + 6px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))',
       // rabbi
       showFab: s.tab !== 'Profile' && s.tab !== 'Bible' && !s.rabbi && !s.sheet,
       rabbiOpen: s.rabbi, compact: !full, full, expandLabel: full ? 'Collapse Rabbi' : 'Expand Rabbi',
@@ -2814,9 +2848,9 @@ class Component extends DCLogic {
       closeRabbi: () => this.setState({ rabbi: false, full: false }),
       toggleExpand: () => this.setState({ full: !full }),
       newChat: () => this.setState({ ctx: null, messages: [{ me: false, text: 'New conversation started. What would you like to explore?' }] }),
-      sheetStyle: 'position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; background: ' + T.bg + '; color: ' + T.ink + '; display: flex; flex-direction: column; transition: height 300ms; ' + (full ? 'top: 0; padding-top: 48px' : 'height: 66%; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 24px rgba(20,22,28,0.16)'),
+      sheetStyle: 'position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; background: ' + T.bg + '; color: ' + T.ink + '; display: flex; flex-direction: column; transition: height 300ms; ' + (full ? 'top: 0; padding-top: calc(var(--rh-top, 44px) + 4px)' : 'height: 66%; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 24px rgba(20,22,28,0.16)'),
       sheetHeader: 'display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 20px; border-bottom: 1px solid ' + T.line,
-      composer: 'display: flex; gap: 8px; padding: 12px 20px ' + (full ? '28px' : '24px') + '; border-top: 1px solid ' + T.line + '; position: relative',
+      composer: 'display: flex; gap: 8px; padding: 12px 20px ' + (full ? 'calc(var(--rh-bot, 18px) + 10px)' : 'calc(var(--rh-bot, 18px) + 6px)') + '; border-top: 1px solid ' + T.line + '; position: relative',
       messages, typing: s.typing, draft: s.draft, logRef: this.logRef,
       hasCtx: !!s.ctx, ctxRef: s.ctx ? s.ctx.ref : '', ctxText: ctxQuote, dropCtx: () => this.setState({ ctx: null }),
       type: (e) => this.setState({ draft: e.target.value }),

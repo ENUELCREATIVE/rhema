@@ -1,2 +1,12 @@
 node_modules
 dist
+
+# Environment and secrets: never commit real keys
+.env
+.env.local
+.env.*.local
+.env.keys
+supabase/functions/.env
+supabase/.env
+# Test output
+tests/output/
