@@ -1,0 +1,55 @@
+# RHEMA product structure: website, app and admin
+
+Status: **approved 1 December 2026.** This extends
+[backend-architecture.md](backend-architecture.md) (accounts, database,
+security) and replaces its single-site hosting assumption.
+
+## Decisions
+
+| Topic | Decision |
+| --- | --- |
+| Experiences | Three separate sites: **website** (landing page), **app** (installable PWA), **admin** (private dashboard) |
+| Code | One repository. A build setting (`RHEMA_SITE`) builds one site at a time; `design/` stays the source of truth for every screen |
+| Hosting | One Vercel project per site, all connected to the same GitHub repository. The existing project (`rhema-jade.vercel.app`) is the **app** |
+| Addresses | `<domain>` website, `app.<domain>` app, `admin.<domain>` admin. **No domain owned yet**: until then each site uses its own `*.vercel.app` address. `rhema.com` is not available to RHEMA; a domain must be chosen and bought |
+| Backend | One Supabase backend shared by all three sites; permissions enforced in the database. A clean production Supabase project (Ireland) is still recommended before the public launch |
+| Sign-up | Standard sign-up with an emailed one-time code (approved separately); guests stay independent |
+
+## Why separate sites
+
+- Admin code is never downloaded by app or website visitors.
+- Each address has its own browser storage, so the app's guest session and an
+  admin's session can never mix.
+- Each site has its own security headers, search-engine rules and deployment
+  settings.
+
+## Building one site
+
+| `RHEMA_SITE` | Builds | Served at `/` |
+| --- | --- | --- |
+| `site` | the landing page (`index.html`) | the website |
+| `app` | the app (`app.html`) | the app |
+| `admin` | the dashboard (`admin.html`) | the dashboard |
+| not set | everything (local development and tests) | developer launcher |
+
+On Vercel, when `RHEMA_SITE` is not set, the app is built, so the existing
+project keeps working unchanged.
+
+## Sequence
+
+1. Connect the live app to Supabase (Vercel environment variables, redeploy).
+2. Choose and buy a domain.
+3. Three-site build setting (done in code); create the **Admin** and **Website**
+   Vercel projects only when each has something safe to publish (admin after
+   step 4, website after step 7).
+4. Admin protection: sign-in and two-step code screens (design first), Owner
+   bootstrap, role granting.
+5. Admin with real data: Users and Overview first; the app records "last
+   active".
+6. Installable app: manifest, icons, service worker, install guidance, update
+   prompt, self-hosted fonts.
+7. Landing page: design, build (pre-rendered for search engines), privacy,
+   terms, support and account-deletion pages.
+8. Domain go-live, branded email, production Supabase project.
+9. Content management (Phase 3), analytics (Phase 4), settings.
+10. Pre-launch checklist, public launch.

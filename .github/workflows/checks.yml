@@ -34,6 +34,16 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Each site builds on its own (website, app, admin)
+        run: |
+          for s in site app admin; do
+            RHEMA_SITE=$s npx vite build --outDir "dist-$s" --emptyOutDir
+            test -f "dist-$s/index.html" || { echo "$s: no index.html"; exit 1; }
+          done
+          # The app and website must not contain the admin dashboard's code.
+          if grep -l "Viewing as (role preview)" dist-app/assets/*.js dist-site/assets/*.js 2>/dev/null; then echo "admin code leaked"; exit 1; fi
+          rm -rf dist-site dist-app dist-admin
+
       - name: Database tests (migrations, access rules)
         run: npm run test:db
 
