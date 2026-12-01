@@ -18,6 +18,7 @@ button:active{opacity:.8}
 a{color:#414650}a:hover{color:#20232B}
 .rail{scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
 .scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.scroll>*{flex-shrink:0}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #9298A2;outline-offset:2px}
 ::placeholder{color:#9298A2;opacity:1}
 @keyframes rhEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}.rh-eq{transform-origin:bottom;animation:rhEq 1s ease-in-out infinite}
@@ -26,6 +27,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 @keyframes rhBreathe{0%,100%{transform:scale(.88);opacity:.7}50%{transform:scale(1.08);opacity:1}}
 @keyframes rhDrift{0%,100%{transform:translate(0,0)}50%{transform:translate(-24px,18px)}}
 @keyframes rhLoad{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}.rh-load{animation:rhLoad 1.1s ease-in-out infinite}
+.rh-hit{position:relative}.rh-hit::after{content:'';position:absolute;inset:var(--hy,0px) var(--hx,0px)}
 @media (prefers-reduced-motion: reduce){.rh-eq,.rh-dot,.rh-load{animation:none}}
 </style>
 </helmet>
@@ -78,7 +80,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 </div>
 <div style="display: flex; justify-content: center; gap: 2px">
 <sc-for list="{{dots}}" as="d" hint-placeholder-count="3">
-<button aria-label="{{d.aria}}" onClick="{{d.pick}}" style="width: 36px; height: 32px; border: none; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center"><span style="{{d.style}}"></span></button>
+<button class="rh-hit" aria-label="{{d.aria}}" onClick="{{d.pick}}" style="--hy: -6px; width: 36px; height: 32px; border: none; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center"><span style="{{d.style}}"></span></button>
 </sc-for>
 </div>
 </section>
@@ -259,7 +261,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <span style="font-size: 18px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{refLabel}}</span>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="m6 9 6 6 6-6"></path></svg>
 </button>
-<button onClick="{{openTr}}" aria-label="Change translation, current {{trName}}" style="height: 32px; padding: 0 8px 0 10px; border-radius: 8px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 2px; flex-shrink: 0">{{tr}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<button class="rh-hit" onClick="{{openTr}}" aria-label="Change translation, current {{trName}}" style="--hy: -6px; height: 32px; padding: 0 8px 0 10px; border-radius: 8px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 2px; flex-shrink: 0">{{tr}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
 </div>
 <!-- Audio Bible mini-player -->
 <sc-if value="{{apFull}}" hint-placeholder-val="{{ true }}">
@@ -275,21 +277,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <span style="font-size: 12px; color: {{T.sub}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{apMeta}}</span>
 </span>
 </button>
-<button aria-label="Previous chapter" onClick="{{apPrev}}" style="width: 36px; height: 44px; border: none; background: transparent; color: {{T.ink}}; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" x2="5" y1="19" y2="5"></line></svg></button>
+<button class="rh-hit" aria-label="Previous chapter" onClick="{{apPrev}}" style="--hx: -4px; width: 36px; height: 44px; border: none; background: transparent; color: {{T.ink}}; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" x2="5" y1="19" y2="5"></line></svg></button>
 <button aria-label="{{apPlayLabel}}" onClick="{{apToggle}}" style="width: 40px; height: 40px; border-radius: 20px; border: none; background: {{apBtnBg}}; color: {{apBtnInk}}; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <sc-if value="{{apPlaying}}" hint-placeholder-val="{{ false }}"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></sc-if>
 <sc-if value="{{apIdle}}" hint-placeholder-val="{{ true }}"><polygon points="6 3 20 12 6 21 6 3"></polygon></sc-if>
 </svg>
 </button>
-<button aria-label="Next chapter" onClick="{{apNext}}" style="width: 36px; height: 44px; border: none; background: transparent; color: {{T.ink}}; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" x2="19" y1="5" y2="19"></line></svg></button>
-<button aria-label="Audio settings" onClick="{{apOpenSet}}" style="width: 36px; height: 44px; border: none; background: transparent; color: {{T.sub}}; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"></line><line x1="10" x2="3" y1="4" y2="4"></line><line x1="21" x2="12" y1="12" y2="12"></line><line x1="8" x2="3" y1="12" y2="12"></line><line x1="21" x2="16" y1="20" y2="20"></line><line x1="12" x2="3" y1="20" y2="20"></line><line x1="14" x2="14" y1="2" y2="6"></line><line x1="8" x2="8" y1="10" y2="14"></line><line x1="16" x2="16" y1="18" y2="22"></line></svg></button>
+<button class="rh-hit" aria-label="Next chapter" onClick="{{apNext}}" style="--hx: -4px; width: 36px; height: 44px; border: none; background: transparent; color: {{T.ink}}; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" x2="19" y1="5" y2="19"></line></svg></button>
+<button class="rh-hit" aria-label="Audio settings" onClick="{{apOpenSet}}" style="--hx: -4px; width: 36px; height: 44px; border: none; background: transparent; color: {{T.sub}}; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"></line><line x1="10" x2="3" y1="4" y2="4"></line><line x1="21" x2="12" y1="12" y2="12"></line><line x1="8" x2="3" y1="12" y2="12"></line><line x1="21" x2="16" y1="20" y2="20"></line><line x1="12" x2="3" y1="20" y2="20"></line><line x1="14" x2="14" y1="2" y2="6"></line><line x1="8" x2="8" y1="10" y2="14"></line><line x1="16" x2="16" y1="18" y2="22"></line></svg></button>
 </div>
 <div style="display: flex; align-items: center; gap: 8px; padding-left: 4px">
 <span style="font-size: 11px; font-weight: 600; color: {{T.sub}}; font-variant-numeric: tabular-nums; min-width: 34px">{{apEl}}</span>
 <span role="progressbar" aria-label="Chapter progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{apPctNum}}" style="flex-grow: 1; height: 4px; border-radius: 2px; background: {{T.lineStrong}}; display: block; overflow: hidden"><span style="display: block; height: 4px; border-radius: 2px; width: {{apPct}}; background: {{T.ink}}; transition: width 400ms ease"></span></span>
 <span style="font-size: 11px; font-weight: 600; color: {{T.sub}}; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right">{{apTot}}</span>
-<button aria-label="Collapse audio player" onClick="{{apCollapse}}" style="width: 32px; height: 28px; border: none; background: transparent; color: {{T.sub}}; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></button>
+<button class="rh-hit" aria-label="Collapse audio player" onClick="{{apCollapse}}" style="--hx: -6px; --hy: -8px; width: 32px; height: 28px; border: none; background: transparent; color: {{T.sub}}; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></button>
 </div>
 </section>
 </sc-if>
@@ -1314,14 +1316,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <div class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 8px 20px calc(var(--rh-bot, 18px) + 22px); display: flex; flex-direction: column; gap: 16px">
 <img src="{{L.rhFull}}" alt="RHEMA" style="display: block; width: 92px; height: auto">
 <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700">{{authTitle}}</h2>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: {{T.sub}}">Your guest bookmarks, highlights, notes, collections and reading progress will be linked to this account.</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: {{T.sub}}">{{authIntro}}</p>
 <sc-if value="{{authCreate}}" hint-placeholder-val="{{ true }}"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Name<input value="{{auName}}" onChange="{{typeAuName}}" autocomplete="name" style="height: 48px; border-radius: 12px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; padding: 0 14px; font-size: 16px; font-family: inherit; outline-color: {{T.sub}}"></label></sc-if>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Email<input type="email" value="{{auEmail}}" onChange="{{typeAuEmail}}" autocomplete="email" style="height: 48px; border-radius: 12px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; padding: 0 14px; font-size: 16px; font-family: inherit; outline-color: {{T.sub}}"></label>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Password<input type="password" value="{{auPass}}" onChange="{{typeAuPass}}" autocomplete="{{auPassAuto}}" style="height: 48px; border-radius: 12px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; padding: 0 14px; font-size: 16px; font-family: inherit; outline-color: {{T.sub}}"></label>
+<sc-if value="{{authFields}}" hint-placeholder-val="{{ true }}"><sc-if value="{{authEmailField}}" hint-placeholder-val="{{ true }}"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Email<input type="email" value="{{auEmail}}" onChange="{{typeAuEmail}}" autocomplete="email" style="height: 48px; border-radius: 12px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; padding: 0 14px; font-size: 16px; font-family: inherit; outline-color: {{T.sub}}"></label></sc-if>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Password<span style="position: relative; display: flex"><input type="{{auPassType}}" value="{{auPass}}" onChange="{{typeAuPass}}" autocomplete="{{auPassAuto}}" style="flex-grow: 1; min-width: 0; height: 48px; box-sizing: border-box; border-radius: 12px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; padding: 0 52px 0 14px; font-size: 16px; font-family: inherit; outline-color: {{T.sub}}"><button type="button" onClick="{{togglePass}}" aria-label="{{auPassToggleLabel}}" aria-pressed="{{auPassShownStr}}" style="position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; border: none; border-radius: 10px; background: transparent; color: {{T.sub}}; display: flex; align-items: center; justify-content: center; padding: 0"><sc-if value="{{auPassHidden}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if><sc-if value="{{auPassShown}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg></sc-if></button></span></label></sc-if>
+<sc-if value="{{authVerify}}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Confirmation code (only if your email shows one)<input value="{{auCode}}" onChange="{{typeAuCode}}" autocomplete="one-time-code" inputmode="numeric" maxLength="10" style="height: 48px; border-radius: 12px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; padding: 0 14px; font-size: 16px; font-family: inherit; outline-color: {{T.sub}}"></label></sc-if>
 <sc-if value="{{hasAuErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: {{T.danger}}">{{auErr}}</span></sc-if>
-<button type="submit" style="height: 52px; border-radius: 12px; border: none; background: {{T.inv}}; color: {{T.invInk}}; font-size: 15px; font-weight: 700">{{authCta}}</button>
+<button type="submit" disabled="{{authBusy}}" style="opacity: {{authBusyOpacity}}; height: 52px; border-radius: 12px; border: none; background: {{T.inv}}; color: {{T.invInk}}; font-size: 15px; font-weight: 700">{{authCta}}</button>
 <button type="button" onClick="{{authSwitch}}" style="height: 44px; border: none; background: transparent; color: {{T.sub}}; font-size: 14px; font-weight: 600">{{authSwitchLabel}}</button>
-<p style="margin: 0; font-size: 12px; line-height: 1.5; color: {{T.sub}}; text-align: center">Prototype: accounts are simulated. No data leaves this device and no real account is created.</p>
+<sc-if value="{{authSimulated}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 12px; line-height: 1.5; color: {{T.sub}}; text-align: center">Prototype: accounts are simulated. No data leaves this device and no real account is created.</p></sc-if>
 </div>
 </form>
 </sc-if>
@@ -1649,6 +1652,7 @@ class Component extends DCLogic {
     try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) { const sv = { ...(saved.saved || {}) }; Object.keys(saved.savedDevos || {}).forEach((id) => { sv['dev:' + id] = sv['dev:' + id] || Date.now(); }); delete saved.savedDevos; this.setState({ ...saved, saved: sv, set: { ...this.state.set, ...(saved.set || {}) }, cv: null }); } } catch (e) {}
     this.load('KJV');
     { const S = this.svc(); if (S && S.nav) S.nav.attach(() => this.backStep()); }
+    { const S = this.svc(); if (S && S.auth) { this.authOff = S.auth.subscribe((a) => this.applyAuth(a)); S.auth.start().catch(() => {}); } }
     this.spT = setTimeout(() => this.setState({ splashDone: true }), 1100);
     this.spT2 = setTimeout(() => this.setState({ splashTimeout: true }), 6000);
     setTimeout(() => this.load(this.state.tr), 0);
@@ -1658,6 +1662,9 @@ class Component extends DCLogic {
     try { if ('mediaSession' in navigator) { const ms = navigator.mediaSession; ms.setActionHandler('play', () => this.auToggle()); ms.setActionHandler('pause', () => this.auPause()); ms.setActionHandler('nexttrack', () => this.auSkip(1)); ms.setActionHandler('previoustrack', () => this.auSkip(-1)); } } catch (e) {}
     this.visf = () => { if (!document.hidden && this.actx && this.fs && this.actx.state !== 'running') { try { this.actx.resume(); } catch (e) {} } const p = this.state.prayer; if (document.hidden && p && p.phase === 'run') this.setState({ prayer: { ...p, away: (p.away || 0) + 1 } }); };
     try { document.addEventListener('visibilitychange', this.visf); } catch (e) {}
+    this.flushSave = () => { if (this.saveT) { clearTimeout(this.saveT); this.persist(); } };
+    this.flushOnHide = () => { if (document.hidden) this.flushSave(); };
+    try { window.addEventListener('pagehide', this.flushSave); document.addEventListener('visibilitychange', this.flushOnHide); } catch (e) {}
     this.nt = setInterval(() => this.notifCheck(), 20000);
     this.tick = setInterval(() => {
       this.prTick();
@@ -1669,7 +1676,7 @@ class Component extends DCLogic {
       if (Object.keys(up).length) this.setState(up);
     }, 1000);
   }
-  componentWillUnmount() { { const S = this.svc(); if (S && S.nav) S.nav.detach(); } clearTimeout(this.spT); clearTimeout(this.spT2); clearInterval(this.nt); try { document.removeEventListener('visibilitychange', this.visf); window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.fsStop(true); clearInterval(this.rot); clearInterval(this.tick); clearTimeout(this.tt); clearTimeout(this.rt); clearTimeout(this.ft); }
+  componentWillUnmount() { { const S = this.svc(); if (S && S.nav) S.nav.detach(); } if (this.authOff) this.authOff(); if (this.flushSave) { this.flushSave(); try { window.removeEventListener('pagehide', this.flushSave); document.removeEventListener('visibilitychange', this.flushOnHide); } catch (e) {} } clearTimeout(this.spT); clearTimeout(this.spT2); clearInterval(this.nt); try { document.removeEventListener('visibilitychange', this.visf); window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.fsStop(true); clearInterval(this.rot); clearInterval(this.tick); clearTimeout(this.tt); clearTimeout(this.rt); clearTimeout(this.ft); }
   placeMenu() {
     const s = this.state, scr = this.screenEl || this.screenRef.current || document.querySelector('[data-screen]'), rd = this.readEl || this.readRef.current || document.querySelector('[data-reader]');
     if (!s.sel || !scr || !rd) { if (s.menu) this.setState({ menu: null }); return; }
@@ -1702,6 +1709,13 @@ class Component extends DCLogic {
       if (this.pendingV === 'top') { r.scrollTop = 0; this.pendingV = null; }
       else { const v = r.querySelector('[data-v="' + this.pendingV + '"]'); if (v) { r.scrollTo({ top: Math.max(0, v.offsetTop - r.clientHeight * 0.3), behavior: 'smooth' }); this.pendingV = null; } }
     }
+    // Saving the whole state on every change is slow on low-end phones: wait
+    // for a short pause instead (and save at once when the page is left).
+    clearTimeout(this.saveT);
+    this.saveT = setTimeout(() => this.persist(), 400);
+  }
+  persist() {
+    this.saveT = null;
     const s = this.state;
     try { localStorage.setItem(KEY, JSON.stringify({ apMin: !!s.apMin, focus: { vol: (s.focus || {}).vol, id: (s.focus || {}).id }, prSet: s.prSet, prRem: s.prRem || [], prLog: s.prLog || [], convs: (s.rabbiPrefs || {}).save === false ? undefined : s.convs, curConv: s.curConv, acct: s.acct, notif: s.notif, audioP: s.audioP, rabbiPrefs: s.rabbiPrefs, readDays: s.readDays || {}, readCh: s.readCh || {}, messages: (s.rabbiPrefs || {}).save === false ? undefined : s.messages, tr: s.tr, bk: s.bk, ch: s.ch, hl: s.hl, bm: s.bm, notes: s.notes, set: s.set, plansState: s.plansState || {}, saved: s.saved || {}, hlAt: s.hlAt || {}, notesAt: s.notesAt || {}, colls: s.colls || [], history: s.history || [] })); } catch (e) {}
   }
@@ -1718,6 +1732,49 @@ class Component extends DCLogic {
     const S = this.svc();
     if (S && S.notify) { S.notify(title, body); return; }
     try { new Notification(title, { body }); } catch (e) {}
+  }
+  // Real accounts (services.auth). Mirrors the server account into the same
+  // `acct` state the screens already use; the photo stays on this device.
+  auth() { const S = this.svc(); return S && S.auth ? S.auth : null; }
+  applyAuth(a) {
+    if (!a || !a.connected) return;
+    const A = this.state.acct || { status: 'guest', name: '' };
+    const next = a.registered
+      ? { status: 'signed', name: a.name || A.name || a.email.split('@')[0], email: a.email, photo: A.photo || '' }
+      : { status: 'guest', name: A.status === 'guest' ? (A.name || a.name || '') : (a.name || ''), photo: A.photo || '' };
+    // Preserve a name the guest set before the backend existed.
+    if (!a.registered && !a.name && next.name && !this.namePushed) { this.namePushed = true; this.auth().updateProfile({ name: next.name }); }
+    if (JSON.stringify(next) !== JSON.stringify(A)) this.setState({ acct: next });
+    const au0 = this.state.au || {};
+    if (a.registered && a.confirmedAt && a.confirmedAt !== this.seenConfirm) {
+      this.seenConfirm = a.confirmedAt;
+      if (this.state.sheet === 'auth' && au0.mode === 'verify') { this.setState({ sheet: null, au: null, auBusy: false }); this.say('Email confirmed. Your account is ready, and your guest Library stays linked to it.'); }
+    }
+    // No password yet: re-check after a moment first, in case another tab of this
+    // app is just saving the password typed during sign-up.
+    if (a.needsPassword && !this.passAsked && !this.state.sheet) {
+      this.passAsked = true;
+      setTimeout(() => { const Au = this.auth(); if (!Au) return; Au.refreshStatus().then((c) => { if (c.needsPassword && !this.state.sheet) this.setState({ sheet: 'auth', au: { mode: 'setpass' } }); }); }, 2500);
+    }
+  }
+  async authSubmit() {
+    const Au = this.auth(), a = this.state.au || {};
+    if (this.state.auBusy) return;
+    this.setState({ auBusy: true, au: { ...a, err: '' } });
+    let res;
+    try {
+      if (a.mode === 'signin') res = await Au.signIn({ email: a.email, password: a.pass });
+      else if (a.mode === 'verify') res = (a.code || '').trim() ? await Au.confirmCode(a.code) : await Au.checkConfirmed();
+      else if (a.mode === 'setpass') res = await Au.setPassword(a.pass);
+      else res = await Au.register({ name: a.name || (this.state.acct || {}).name, email: a.email, password: a.pass });
+    } catch (e) { res = { ok: false, message: 'No connection. Check your internet and try again.' }; }
+    if (!res.ok) { this.setState({ auBusy: false, au: { ...(this.state.au || a), err: res.message } }); return; }
+    if (a.mode !== 'signin' && a.mode !== 'verify' && res.needsCode) {
+      this.setState({ auBusy: false, au: { mode: 'verify', email: (a.email || '').trim(), code: '', err: '' } });
+      return;
+    }
+    this.setState({ auBusy: false, sheet: null, au: null });
+    this.say(a.mode === 'signin' ? 'Signed in' : a.mode === 'setpass' ? 'Password saved. You can now sign in with it on any device.' : 'Account created. Your guest Library stays linked to it.');
   }
   // How many layers are open above the current tab's root (0 = nothing to go back from).
   navDepth() {
@@ -2180,9 +2237,9 @@ class Component extends DCLogic {
     if (pv === 'account') { pTitle = 'Account and security';
       if (signed) blocks = [ info('Name', name), info('Email', A.email), info('Status', 'Signed in · simulated'),
         btn('Change password', () => {}, 'secondary', true), text('Password changes need the account service, which isn’t connected yet.'),
-        ...(s.pAsk === 'signout' ? [confirm('Sign out?', 'You’ll return to guest mode. Everything you’ve saved stays on this device.', 'Sign out', () => { this.setState({ acct: { status: 'guest', name: A.name, photo: A.photo }, pAsk: null, pv: null }); this.say('Signed out. Your Library is still on this device.'); })] : [btn('Sign out', () => this.setState({ pAsk: 'signout' }), 'secondary')]),
+        ...(s.pAsk === 'signout' ? [confirm('Sign out?', 'You’ll return to guest mode. Everything you’ve saved stays on this device.', 'Sign out', () => { const done = () => { this.setState({ acct: { status: 'guest', name: A.name, photo: A.photo }, pAsk: null, pv: null }); this.say('Signed out. Your Library is still on this device.'); }; if (this.auth()) this.auth().signOut().then(done, done); else done(); })] : [btn('Sign out', () => this.setState({ pAsk: 'signout' }), 'secondary')]),
         head('Danger zone'),
-        ...(s.pAsk === 'delete' ? [confirm('Delete your account?', 'This permanently removes:\n• your account and profile\n• bookmarks, highlights and notes\n• collections and saved resources\n• reading plans, history and activity\n\nThis can’t be undone. In this prototype it clears this device and returns you to guest mode.', 'Delete account', () => { this.setState({ ...wipe, acct: { status: 'guest', name: '' }, pAsk: null, pv: null }); this.say('Account deleted. You’re now a guest.'); })] : [btn('Delete account', () => this.setState({ pAsk: 'delete' }), 'danger')]) ];
+        ...(s.pAsk === 'delete' ? [confirm('Delete your account?', 'This permanently removes:\n• your account and profile\n• bookmarks, highlights and notes\n• collections and saved resources\n• reading plans, history and activity\n\nThis can’t be undone. In this prototype it clears this device and returns you to guest mode.', 'Delete account', () => { const done = () => { this.setState({ ...wipe, acct: { status: 'guest', name: '' }, pAsk: null, pv: null }); this.say('Account deleted. You’re now a guest.'); }; if (this.auth()) this.auth().deleteAccount().then((r) => { if (r.ok) done(); else { this.setState({ pAsk: null }); this.say(r.message); } }); else done(); })] : [btn('Delete account', () => this.setState({ pAsk: 'delete' }), 'danger')]) ];
       else blocks = [ text('You’re using RHEMA as a guest. Everything you save stays on this device.', false),
         head('Available as a guest'), text('Reading every translation, Audio Bible, highlights, bookmarks, notes, collections, Discover, Rabbi and reading plans.'),
         head('Needs an account'), text('Backup, sync across devices, and recovering your Library on a new phone.'),
@@ -2214,19 +2271,26 @@ class Component extends DCLogic {
       avatarStyle: avatar(72, 24), hasPhoto: !!A.photo, noPhoto: !A.photo, photo: A.photo || '', initials: this.initialsOf(signed || A.name ? name : 'Guest'),
       acctName: name, acctEmail: A.email || '', hasEmail: signed && !!A.email, acctStatus: signed ? 'Signed in' : 'Guest', statusDot: signed ? T.ok : T.accent, isGuest: !signed, isSigned: signed,
       openEditProfile: () => this.setState({ sheet: 'editprofile', ep: { name: A.name || '', email: A.email || '', photo: A.photo || '' } }),
-      openCreate: () => this.setState({ sheet: 'auth', au: { mode: 'create' } }), openSignIn: () => this.setState({ sheet: 'auth', au: { mode: 'signin' } }),
+      openCreate: () => { if (this.auth()) this.auth().cancelPending(); this.setState({ sheet: 'auth', au: { mode: 'create' } }); }, openSignIn: () => this.setState({ sheet: 'auth', au: { mode: 'signin' } }),
       openActivity: () => this.pOpen('activity'), statTiles, pGroups, version: this.VERSION,
       sEditProfile: s.sheet === 'editprofile', epAvatarStyle: avatar(96, 32), epHasPhoto: !!ep.photo, epNoPhoto: !ep.photo, epPhoto: ep.photo || '', epInitials: this.initialsOf(ep.name || (signed ? name : 'Guest')),
       epName: ep.name || '', epEmail: ep.email || '', typeEpName: (e) => this.setState({ ep: { ...this.state.ep, name: e.target.value } }), typeEpEmail: (e) => this.setState({ ep: { ...this.state.ep, email: e.target.value } }),
       pickPhoto: (e) => { const f = e.target.files && e.target.files[0]; this.resizePhoto(f); e.target.value = ''; }, removePhoto: () => this.setState({ ep: { ...this.state.ep, photo: '' } }),
       epInvalid: signed && !/^\S+@\S+\.\S+$/.test(ep.email || ''), epOpacity: signed && !/^\S+@\S+\.\S+$/.test(ep.email || '') ? '0.4' : '1',
-      saveProfile: (e) => { e.preventDefault(); const st = this.state.ep || {}; if (signed && !/^\S+@\S+\.\S+$/.test(st.email || '')) return; this.setState({ acct: { ...A, name: (st.name || '').trim(), photo: st.photo || '', ...(signed ? { email: st.email.trim() } : {}) }, sheet: null, ep: null }); this.say('Profile updated'); },
-      sAuth: s.sheet === 'auth', authCreate: au.mode !== 'signin', authTitle: au.mode === 'signin' ? 'Welcome back' : 'Create your account', authCta: au.mode === 'signin' ? 'Sign in' : 'Create account',
-      authSwitchLabel: au.mode === 'signin' ? 'New to RHEMA? Create an account' : 'Already have an account? Sign in', authSwitch: () => this.setState({ au: { ...au, mode: au.mode === 'signin' ? 'create' : 'signin', err: '' } }),
+      saveProfile: (e) => { e.preventDefault(); const st = this.state.ep || {}; if (signed && !/^\S+@\S+\.\S+$/.test(st.email || '')) return; const Au = this.auth(), newEmail = signed ? st.email.trim() : '', emailChanged = !!Au && signed && newEmail !== A.email; this.setState({ acct: { ...A, name: (st.name || '').trim(), photo: st.photo || '', ...(signed ? { email: emailChanged ? A.email : newEmail } : {}) }, sheet: null, ep: null }); if (!Au) { this.say('Profile updated'); return; } Au.updateProfile({ name: st.name }).then((r) => { if (!r.ok) this.say(r.message); else if (!emailChanged) this.say('Profile updated'); }); if (emailChanged) Au.changeEmail(newEmail).then((r) => this.say(r.ok ? 'Check ' + newEmail + ' to confirm your new email.' : r.message)); },
+      sAuth: s.sheet === 'auth', authCreate: au.mode !== 'signin' && au.mode !== 'verify' && au.mode !== 'setpass', authTitle: au.mode === 'signin' ? 'Welcome back' : au.mode === 'verify' ? 'Check your email' : au.mode === 'setpass' ? 'Choose a password' : 'Create your account', authCta: au.mode === 'signin' ? 'Sign in' : au.mode === 'verify' ? 'Continue' : au.mode === 'setpass' ? 'Save password' : 'Create account',
+      authEmailField: au.mode !== 'setpass',
+      authFields: au.mode !== 'verify', authVerify: au.mode === 'verify', auCode: au.code || '', typeAuCode: (e) => this.setState({ au: { ...this.state.au, code: e.target.value } }),
+      authIntro: au.mode === 'setpass' ? 'Your email ' + (A.email || '') + ' is confirmed. Choose a password so you can sign in to RHEMA on any device.' : au.mode === 'verify' ? 'We sent a confirmation link to ' + (au.email || 'your email') + '. Open the email and tap the link, on this device or any other. This screen continues by itself once your email is confirmed.' : 'Your guest bookmarks, highlights, notes, collections and reading progress will be linked to this account.',
+      authBusy: !!s.auBusy, authBusyOpacity: s.auBusy ? '0.5' : '1', authSimulated: !this.auth(),
+      authSwitchLabel: au.mode === 'setpass' ? 'Not now' : au.mode === 'verify' ? 'Send the email again' : au.mode === 'signin' ? 'New to RHEMA? Create an account' : 'Already have an account? Sign in',
+      authSwitch: () => { if (au.mode === 'setpass') { this.setState({ sheet: null, au: null }); return; } if (au.mode === 'verify') { this.auth().resendCode().then((r) => this.say(r.ok ? 'Email sent again to ' + au.email : r.message)); return; } this.setState({ au: { ...au, mode: au.mode === 'signin' ? 'create' : 'signin', err: '' } }); },
       auName: au.name || A.name || '', auEmail: au.email || '', auPass: au.pass || '', auPassAuto: au.mode === 'signin' ? 'current-password' : 'new-password',
       typeAuName: (e) => this.setState({ au: { ...this.state.au, name: e.target.value } }), typeAuEmail: (e) => this.setState({ au: { ...this.state.au, email: e.target.value } }), typeAuPass: (e) => this.setState({ au: { ...this.state.au, pass: e.target.value } }),
       hasAuErr: !!au.err, auErr: au.err || '',
-      submitAuth: (e) => { e.preventDefault(); const a = this.state.au || {}, email = (a.email || '').trim();
+      auPassType: au.show ? 'text' : 'password', auPassShown: !!au.show, auPassHidden: !au.show, auPassShownStr: au.show ? 'true' : 'false',
+      auPassToggleLabel: au.show ? 'Hide password' : 'Show password', togglePass: () => this.setState({ au: { ...this.state.au, show: !(this.state.au || {}).show } }),
+      submitAuth: (e) => { e.preventDefault(); if (this.auth()) { this.authSubmit(); return; } const a = this.state.au || {}, email = (a.email || '').trim();
         if (!/^\S+@\S+\.\S+$/.test(email)) { this.setState({ au: { ...a, err: 'Enter a valid email address.' } }); return; }
         if ((a.pass || '').length < 8) { this.setState({ au: { ...a, err: 'Password must be at least 8 characters.' } }); return; }
         const nm = a.mode === 'signin' ? (A.name || email.split('@')[0]) : ((a.name || '').trim() || A.name || email.split('@')[0]);
@@ -2822,7 +2886,7 @@ class Component extends DCLogic {
     ];
     const bd = this.dur(), bsI = Math.floor(s.bSecs), bm2 = Math.floor(bsI / 60), bs2 = String(bsI % 60).padStart(2, '0'), dm = Math.floor(bd / 60), ds = String(bd % 60).padStart(2, '0');
     const ctxQuote = s.ctx ? s.ctx.text : '';
-    const iconBtn = 'width: 44px; height: 44px; border: none; background: transparent; color: ' + T.ink + '; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 22px';
+    const iconBtn = 'width: 44px; height: 44px; flex-shrink: 0; border: none; background: transparent; color: ' + T.ink + '; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 22px';
     const lastBook = s.bk === 65 && bookArr && s.ch === bookArr[1].length;
     const prevRef = s.ch > 1 ? [s.bk, s.ch - 1] : s.bk > 0 ? [s.bk - 1, (this.book(null, s.bk - 1) || [0, [1]])[1].length] : null;
     const nextRef = bookArr && s.ch < bookArr[1].length ? [s.bk, s.ch + 1] : s.bk < 65 ? [s.bk + 1, 1] : null;

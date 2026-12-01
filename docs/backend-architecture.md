@@ -1,6 +1,6 @@
 # RHEMA backend and cross-platform architecture
 
-Status: **approved architecture, Phase 0 in progress.** Decisions approved on
+Status: **approved architecture. Phase 0 done; Phase 1 (accounts) in progress.** Decisions approved on
 1 December 2026 are in [§0](#0-approved-decisions). The app is connected to the
 existing development project (EU West, Ireland); no tables, policies or functions
 exist yet. Each phase in
@@ -568,6 +568,28 @@ and desktop, a written report, and **your approval before the next phase**.
 | **8. Native apps (optional)** | Capacitor wrapper of the same code | Store builds | After the web app is stable |
 
 ---
+
+### Phase 1 progress (1 December 2026)
+
+Built and tested locally (`npm run test:db`, `npm test`):
+- Migrations `20261201130000_foundation`, `…130100_accounts`, `…130200_admin`:
+  schemas `api` / `app` / `admin` with explicit grants; `app.profiles` and
+  `app.user_settings` (owner-only RLS, column-level update rights, rows created
+  for new and existing users); `admin.admin_users`, insert-only
+  `admin.audit_log`, role + MFA (`aal2`) checks; `api.my_profile`,
+  `api.my_settings`, `api.delete_my_account`, `api.admin_me`,
+  `api.admin_users_list`, `api.admin_set_user_status`.
+- `src/services/auth.js`: guest (anonymous) session, registration by linking an
+  email to the guest (code confirmation, then password), sign-in, sign-out to a
+  fresh guest, delete account, profile name and email changes.
+- The existing account sheet and profile use it. One addition needs design
+  review: the **"Confirm your email" code step** in the same sheet (same title,
+  field and button styles).
+
+Not yet: migrations applied to the live project; admin sign-in and MFA screens
+(need design); CAPTCHA on guest sign-in; avatars bucket (photos stay on the
+device for now); merging guest data when signing in to a different existing
+account (Phase 2, with sync).
 
 ## 13. Open questions
 

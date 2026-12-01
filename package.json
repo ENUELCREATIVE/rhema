@@ -12,7 +12,12 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node tests/run.mjs",
-    "supabase": "supabase"
+    "supabase": "supabase",
+    "test:db": "node --test tests/db/accounts.test.mjs",
+    "check:supabase": "node scripts/check-supabase.mjs",
+    "db:push:dry": "supabase db push --dry-run",
+    "test:live-guests": "node scripts/live-guest-test.mjs",
+    "audit:phones": "node tests/phone-audit.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -20,6 +25,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "htmlparser2": "^12.0.0",

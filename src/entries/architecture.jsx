@@ -1,5 +1,5 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import { mount } from './mount.js';
 import Architecture from '../generated/Architecture.jsx';
 
-createRoot(document.getElementById('root')).render(<Architecture />);
+mount(<Architecture />);

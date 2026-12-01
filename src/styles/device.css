@@ -34,4 +34,5 @@ html.rh-fluid body { background: #121419; }
   --rh-top: max(env(safe-area-inset-top), 16px);
   --rh-bot: max(env(safe-area-inset-bottom), 8px);
 }
-.fluid__screen > div { height: 100%; }
+.fluid__device { width: 100%; height: 100%; }
+.fluid__device > div { height: 100%; }

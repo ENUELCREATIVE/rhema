@@ -39,9 +39,18 @@ await new Promise((res, rej) => {
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
+  // Tests never create users or data in the real Supabase project: every request
+  // goes to a stand-in, except the read-only health check (to prove the real
+  // project is reachable).
+  const envFile = path.join(root, '.env.local');
+  const envUrl = fs.existsSync(envFile) && (fs.readFileSync(envFile, 'utf8').match(/^VITE_SUPABASE_URL=(\S+)/m) || [])[1];
+  const supabaseUrl = envUrl ? envUrl.replace(/\/+$/, '') : null;
+  const { installStandIn, runAuthFlow } = await import('./auth-flow.mjs');
+
   async function open(device, url) {
     const ctx = await browser.newContext(DEVICES[device]);
     const page = await ctx.newPage();
+    if (supabaseUrl) await installStandIn(page, supabaseUrl, { liveHealth: true });
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
@@ -157,6 +166,161 @@ try {
       check(`${url}: no keys written into the page`, !/sb_publishable_|sb_secret_/.test(html));
       check(`${url}: app still runs on its own data, no errors`, errors.length === 0, errors.join(' | '));
       await ctx.close();
+    }
+  }
+  // 7b. One guest per browser, even if the layout switches (framed ↔ full
+  // screen) while the first guest sign-in is still in progress; and a layout
+  // switch keeps the app's state (an open sheet stays open).
+  if (supabaseUrl) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    const st = await installStandIn(page, supabaseUrl, { anonDelayMs: 1500 });
+    await page.goto(BASE + '/app.html');
+    await page.waitForTimeout(300);
+    await page.setViewportSize({ width: 420, height: 860 }); // crosses into full-screen mid sign-in
+    await page.waitForTimeout(300);
+    await page.setViewportSize({ width: 1280, height: 900 }); // and back
+    await page.waitForTimeout(2600);
+    check('one guest account even when the layout switches during sign-in', st.anonSignups === 1, `${st.anonSignups} created`);
+    await page.reload();
+    await page.waitForTimeout(1800);
+    check('refreshing keeps the same guest (no new account)', st.anonSignups === 1, `${st.anonSignups} created`);
+    await page.locator('nav[aria-label="Main"] button', { hasText: 'Bible' }).click();
+    await page.waitForTimeout(300);
+    await page.locator('button[aria-label*="ranslation"]').first().click();
+    await page.waitForTimeout(300);
+    await page.setViewportSize({ width: 420, height: 860 });
+    await page.waitForTimeout(400);
+    check('an open sheet stays open when the layout switches', (await page.locator('section[aria-label="Translations"]').count()) === 1);
+    await ctx.close();
+  }
+
+  // 7c. Low-end phone efficiency, counted rather than timed (timings vary):
+  // no app redraw when the phone's viewport reports an unchanged size, and
+  // one storage save after a burst of taps instead of one per tap.
+  {
+    const ctx = await browser.newContext(DEVICES.android);
+    await ctx.addInitScript(() => {
+      window.__commits = 0; window.__saves = 0;
+      window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { supportsFiber: true, renderers: new Map(), inject() { return 1; }, onCommitFiberRoot() { window.__commits++; }, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {}, checkDCE() {} };
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) { if (k === 'rhema-proto-v1') window.__saves++; return set.call(this, k, v); };
+    });
+    const page = await ctx.newPage();
+    if (supabaseUrl) await installStandIn(page, supabaseUrl);
+    await page.goto(BASE + '/app.html', { waitUntil: 'networkidle' });
+    // Let start-up finish: the splash screen sets a flag 6 s after launch (a real update).
+    await page.waitForTimeout(6500);
+    // On Profile: nothing there changes by itself (Home's carousel advances every 6 s).
+    await page.locator('nav[aria-label="Main"] button', { hasText: 'Profile' }).click();
+    await page.waitForTimeout(800);
+    const redraws = await page.evaluate(async () => {
+      const start = window.__commits;
+      for (let i = 0; i < 20; i++) { window.visualViewport.dispatchEvent(new Event('scroll')); window.dispatchEvent(new Event('resize')); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }
+      return window.__commits - start;
+    });
+    check('no app redraws when the phone reports an unchanged screen size', redraws === 0, `${redraws} redraws for 20 events`);
+    const saves = await page.evaluate(async () => {
+      const start = window.__saves;
+      // Ends on Profile: Home's carousel advances every 6 s, a real change that is (rightly) saved.
+      for (const l of ['Bible', 'Discover', 'Library', 'Profile']) { [...document.querySelectorAll('nav[aria-label="Main"] button')].find((b) => b.textContent.includes(l)).click(); await new Promise((r) => setTimeout(r, 60)); }
+      await new Promise((r) => setTimeout(r, 900));
+      return window.__saves - start;
+    });
+    check('quick tab switching saves to storage once, not on every tap', saves === 1, `${saves} saves for 4 taps`);
+    const savedTab = await page.evaluate(() => JSON.parse(localStorage.getItem('rhema-proto-v1') || '{}').tr);
+    check('the saved state is still written (nothing lost)', !!savedTab);
+    await ctx.close();
+  }
+
+  // 7d. "Choose a password": an account confirmed through the email link has
+  // no password; the app asks for one, saves it, and does not ask again.
+  if (supabaseUrl) {
+    const ctx = await browser.newContext(DEVICES.android);
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    const st = await installStandIn(page, supabaseUrl);
+    const user = { id: '0b0b0b0b-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'linkonly@example.com', email_confirmed_at: new Date().toISOString(), is_anonymous: false, has_password: false, user_metadata: {}, app_metadata: { provider: 'email' }, created_at: new Date().toISOString() };
+    await st.signInAs(user);
+    await page.goto(BASE + '/app.html', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(4500);
+    const sheet = page.locator('form[aria-label="Choose a password"]');
+    check('choose-password: asked when a registered account has no password', (await sheet.count()) === 1);
+    check('choose-password: only the password field is shown', (await sheet.locator('input').count()) === 1 && (await sheet.locator('label', { hasText: 'Password' }).count()) === 1);
+    await page.screenshot({ path: path.join(out, 'auth-choose-password.png') });
+    await sheet.locator('button[type="submit"]').click();
+    await page.waitForTimeout(400);
+    check('choose-password: too-short password is refused with a message', (await page.locator('[role="alert"]', { hasText: 'at least 8 characters' }).count()) === 1 && !st.log.some((r) => r.path === '/auth/v1/user' && r.method === 'PUT'));
+    await sheet.locator('label', { hasText: 'Password' }).locator('input').fill('a-good-password-1');
+    await sheet.locator('button[type="submit"]').click();
+    await page.waitForTimeout(900);
+    const put = st.log.filter((r) => r.path === '/auth/v1/user' && r.method === 'PUT');
+    check('choose-password: the password is saved to the account', put.length === 1 && put[0].body.password === 'a-good-password-1' && st.users.get(user.id).has_password === true);
+    check('choose-password: the sheet closes after saving', (await sheet.count()) === 0);
+    await page.reload();
+    await page.waitForTimeout(4500);
+    check('choose-password: not asked again once a password exists', (await page.locator('form[aria-label="Choose a password"]').count()) === 0);
+    check('choose-password: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // Guests are never asked to choose a password.
+  if (supabaseUrl) {
+    const ctx = await browser.newContext(DEVICES.android);
+    const page = await ctx.newPage();
+    await installStandIn(page, supabaseUrl);
+    await page.goto(BASE + '/app.html', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(4500);
+    check('choose-password: guests are not asked', (await page.locator('form[aria-label="Choose a password"]').count()) === 0);
+    await ctx.close();
+  }
+
+  // 7e. Sign-up confirmed through the emailed LINK (Supabase's standard email has no code).
+  if (supabaseUrl) {
+    const ctx = await browser.newContext(DEVICES.android);
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    const st = await installStandIn(page, supabaseUrl);
+    await page.goto(BASE + '/app.html', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1600);
+    const guestId = st.current.id;
+    await page.locator('nav[aria-label="Main"] button', { hasText: 'Profile' }).click();
+    await page.waitForTimeout(300);
+    await page.locator('button', { hasText: 'Create account' }).first().click();
+    await page.waitForTimeout(300);
+    const f = page.locator('form[aria-label="Create your account"]');
+    await f.locator('label', { hasText: 'Name' }).locator('input').fill('Ruth');
+    await f.locator('label', { hasText: 'Email' }).locator('input').fill('ruth@example.com');
+    await f.locator('label', { hasText: 'Password' }).locator('input').fill('ruth-password-7');
+    await f.locator('button[type="submit"]').click();
+    await page.waitForTimeout(600);
+    const wait = page.locator('form[aria-label="Check your email"]');
+    check('link: the waiting step asks to tap the link in the email', (await wait.count()) === 1 && (await page.locator('text=tap the link').count()) > 0);
+    await page.screenshot({ path: path.join(out, 'auth-check-email.png') });
+    await wait.locator('button[type="submit"]').click();
+    await page.waitForTimeout(800);
+    check('link: "Continue" before tapping the link says it is not confirmed yet', (await page.locator('[role="alert"]', { hasText: 'Not confirmed yet' }).count()) === 1);
+    st.confirmByLink();
+    await page.waitForTimeout(6000);
+    check('link: the waiting step closes by itself once the link is tapped', (await wait.count()) === 0);
+    const u = st.users.get(guestId);
+    check('link: same user id, now registered, with the password typed at sign-up', !!u && !u.is_anonymous && u.email === 'ruth@example.com' && u.has_password === true);
+    await page.waitForTimeout(3500);
+    check('link: not asked to choose a password again', (await page.locator('form[aria-label="Choose a password"]').count()) === 0);
+    const acct = await page.evaluate(() => JSON.parse(localStorage.getItem('rhema-proto-v1') || '{}').acct || {});
+    check('link: the Profile shows the signed-in account', acct.status === 'signed' && acct.email === 'ruth@example.com' && acct.name === 'Ruth');
+    check('link: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // 8. Account screens end to end, against a stand-in Supabase (needs .env.local
+  // so the build knows the project URL to intercept; the real project is never called).
+  {
+    if (supabaseUrl) {
+      await runAuthFlow({ browser, BASE, DEVICE: DEVICES.android, supabaseUrl, check, shot: (page, name) => page.screenshot({ path: path.join(out, name + '.png') }) });
+    } else {
+      console.log('SKIP  account flow tests (no .env.local)');
     }
   }
 } finally {

@@ -8,7 +8,7 @@
 //   (--rh-*) that default to the framed values, so the framed view is
 //   unchanged and the fluid view only swaps the frame and safe-area spacing.
 import React, { useLayoutEffect, useMemo, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import { mount } from './mount.js';
 import Main from '../generated/Main.jsx';
 import { createServices } from '../services/index.js';
 import '../styles/device.css';
@@ -30,12 +30,21 @@ function measure() {
   };
 }
 
+// True when two measurements would lay the page out the same way.
+const sameView = (a, b) => a.framed === b.framed && Math.abs(a.scale - b.scale) < 0.001
+  && Math.abs(a.height - b.height) < 0.5 && Math.abs(a.top - b.top) < 0.5;
+
 function App() {
   const services = useMemo(() => createServices(), []);
   const [view, setView] = useState(measure);
+  // The app itself never re-renders because the shell did: same element, same props.
+  const main = useMemo(() => <Main services={services} />, [services]);
   useLayoutEffect(() => {
     let raf = 0;
-    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setView(measure())); };
+    // Phones fire these often (the address bar sliding while scrolling); only a
+    // real change of size updates the shell, so the app isn't redrawn for nothing.
+    const update = () => setView((prev) => { const next = measure(); return sameView(prev, next) ? prev : next; });
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
     window.addEventListener('resize', on);
     window.addEventListener('orientationchange', on);
     window.visualViewport?.addEventListener('resize', on);
@@ -51,24 +60,25 @@ function App() {
     document.documentElement.classList.toggle('rh-fluid', !view.framed);
   }, [view.framed]);
 
-  if (view.framed) {
-    return (
-      <div className="stage">
-        <div style={{ width: FRAME_W * view.scale, height: FRAME_H * view.scale }}>
-          <div className="stage__device" style={{ transform: `scale(${view.scale})` }}>
-            <Main services={services} />
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Both layouts use the same three wrappers, so switching between them (a
+  // window resize, a tablet rotating) only restyles them: the app inside keeps
+  // running, with its open sheet, scroll position and account session.
+  const f = view.framed;
   return (
-    <div className="fluid" style={{ height: view.height, transform: view.top ? `translateY(${view.top}px)` : undefined }}>
-      <div className="fluid__screen">
-        <Main services={services} />
+    <div
+      className={f ? 'stage' : 'fluid'}
+      style={f ? undefined : { height: view.height, transform: view.top ? `translateY(${view.top}px)` : undefined }}
+    >
+      <div
+        className={f ? 'stage__box' : 'fluid__screen'}
+        style={f ? { width: FRAME_W * view.scale, height: FRAME_H * view.scale } : undefined}
+      >
+        <div className={f ? 'stage__device' : 'fluid__device'} style={f ? { transform: `scale(${view.scale})` } : undefined}>
+          {main}
+        </div>
       </div>
     </div>
   );
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+mount(<App />);

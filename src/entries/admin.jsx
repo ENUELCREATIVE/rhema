@@ -1,5 +1,5 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import { mount } from './mount.js';
 import Admin from '../generated/Admin.jsx';
 import { createServices } from '../services/index.js';
 
@@ -7,4 +7,4 @@ import { createServices } from '../services/index.js';
 // enforced by the database (roles + MFA), not by this page.
 const services = createServices();
 
-createRoot(document.getElementById('root')).render(<Admin services={services} />);
+mount(<Admin services={services} />);

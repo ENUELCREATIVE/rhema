@@ -29,16 +29,26 @@ npm run dev
 ## Backend (Supabase)
 
 The backend plan is in [docs/backend-architecture.md](docs/backend-architecture.md).
-Phase 0 prepares the connection; nothing reads or writes data yet, and without
-keys the app runs on its built-in sample data exactly as before.
+Accounts (Phase 1) use Supabase Auth: guests get an anonymous account, and
+creating an account keeps the same user id. Without keys, or while guest sign-in
+is off in the project, the app runs on its built-in data exactly as before.
 
 1. Copy `.env.example` to `.env.local` and fill in the development project's URL
    and **publishable** key. `.env.local` is never committed.
 2. Never put the secret / service-role key or the Anthropic key in any `VITE_`
    variable: those go to Supabase Edge Function secrets only.
 3. `supabase/config.jsonc` holds the project settings (EU West / Ireland project, only the
-   `api` schema exposed, guest sign-in and admin MFA on); `supabase/migrations/`
-   will hold database changes from Phase 1. Use the CLI through `npx supabase …`.
+   `api` schema exposed, guest sign-in and admin MFA on). Use the CLI through `npx supabase …`.
+4. Database changes live in `supabase/migrations/` and are applied with
+   `npx supabase db push` after linking (`npx supabase login`, then
+   `npx supabase link --project-ref <ref>`). Run `npm run db:push:dry` first.
+5. `npm run check:supabase` checks the live project read-only: guest sign-in on,
+   `api` schema exposed, migrations applied, private data refused to visitors.
+
+| Test command | What it checks |
+| --- | --- |
+| `npm run test:db` | Migrations in a local Postgres (no Docker): user isolation, admin role + MFA rules, audit log, account deletion |
+| `npm test` | Browser checks (build first), including sign-up, code confirmation, sign-in and sign-out against a stand-in Supabase; the real project is only asked whether it is reachable |
 
 ## How the code is organised
 

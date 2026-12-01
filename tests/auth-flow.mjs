@@ -1,0 +1,169 @@
+// End-to-end test of the app's account screens against a stand-in for
+// Supabase Auth and the Data API. Every request to the Supabase project URL is
+// intercepted, so the real project is never contacted and no emails are sent.
+// Exported for tests/run.mjs.
+import { randomUUID } from 'node:crypto';
+
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const jwt = (user) => `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: user.id, role: 'authenticated', aal: 'aal1', is_anonymous: user.is_anonymous, exp: Math.floor(Date.now() / 1000) + 3600 })}.sig`;
+
+// Stand-in for Supabase Auth and the Data API on one page. With liveHealth,
+// only the read-only health check reaches the real project.
+// `anonDelayMs` makes guest sign-in answer slowly, to test what happens while
+// it is still in progress. `st.anonSignups` counts guest accounts created.
+export async function installStandIn(page, supabaseUrl, { liveHealth = false, anonDelayMs = 0 } = {}) {
+  const st = { users: new Map(), profiles: new Map(), log: [], current: null, anonSignups: 0 };
+  const newSession = (user) => ({ access_token: jwt(user), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: randomUUID(), user });
+  const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) });
+
+  await page.route(supabaseUrl + '/**', async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const p = url.pathname;
+    const body = req.postData() ? JSON.parse(req.postData()) : {};
+    st.log.push({ method: req.method(), path: p, body });
+    if (p === '/auth/v1/health') return liveHealth ? route.continue() : json(route, 200, { name: 'GoTrue' });
+    if (p === '/auth/v1/signup' && !body.email) { // anonymous sign-in
+      st.anonSignups++;
+      if (anonDelayMs) await new Promise((r) => setTimeout(r, anonDelayMs));
+      const user = { id: randomUUID(), aud: 'authenticated', role: 'authenticated', email: '', is_anonymous: true, user_metadata: {}, app_metadata: {}, created_at: new Date().toISOString() };
+      st.users.set(user.id, user); st.profiles.set(user.id, { user_id: user.id, display_name: null, status: 'active', is_guest: true });
+      st.current = user;
+      return json(route, 200, newSession(user));
+    }
+    if (p === '/auth/v1/user' && req.method() === 'PUT') {
+      if (body.email) { st.current.new_email = body.email; st.current.user_metadata = { ...st.current.user_metadata, ...(body.data || {}) }; }
+      if (body.password) { if (st.current.is_anonymous) return json(route, 422, { code: 'email_not_confirmed', msg: 'Email not confirmed' }); st.current.has_password = true; }
+      return json(route, 200, st.current);
+    }
+    if (p === '/auth/v1/user' && req.method() === 'GET') return json(route, 200, st.current);
+    if (p === '/auth/v1/verify') {
+      if (body.token !== '123456') return json(route, 403, { code: 'otp_expired', msg: 'Token has expired or is invalid' });
+      st.current.email = st.current.new_email; delete st.current.new_email; st.current.is_anonymous = false; st.current.email_confirmed_at = new Date().toISOString();
+      st.profiles.get(st.current.id).is_guest = false;
+      return json(route, 200, newSession(st.current));
+    }
+    if (p === '/auth/v1/token' && url.searchParams.get('grant_type') === 'password') {
+      return json(route, 400, { code: 'invalid_credentials', error_code: 'invalid_credentials', msg: 'Invalid login credentials' });
+    }
+    if (p === '/auth/v1/token' && url.searchParams.get('grant_type') === 'refresh_token') return st.current ? json(route, 200, newSession(st.current)) : json(route, 400, { code: 'refresh_token_not_found' });
+    if (p === '/auth/v1/logout') { st.current = null; return route.fulfill({ status: 204, body: '' }); }
+    if (p === '/rest/v1/rpc/my_account_status') {
+      const u = st.current;
+      return json(route, 200, u ? [{ has_password: !!u.has_password, email_confirmed: !!u.email && !u.is_anonymous, is_guest: !!u.is_anonymous }] : []);
+    }
+    if (p === '/rest/v1/my_profile') {
+      const uid = st.current && st.current.id;
+      if (req.method() === 'GET') return json(route, 200, uid ? st.profiles.get(uid) : null);
+      if (req.method() === 'PATCH') { Object.assign(st.profiles.get(uid), body); return route.fulfill({ status: 204, body: '' }); }
+    }
+    return json(route, 404, { message: 'not mocked: ' + p });
+  });
+
+  // What Supabase does when the emailed link is tapped (in any browser or device).
+  st.confirmByLink = () => {
+    const u = st.current;
+    u.email = u.new_email; delete u.new_email; u.is_anonymous = false; u.email_confirmed_at = new Date().toISOString();
+    const p = st.profiles.get(u.id); if (p) p.is_guest = false;
+  };
+  // Start a page already signed in as `user` (as after following an email link).
+  st.signInAs = async (user) => {
+    st.users.set(user.id, user);
+    st.profiles.set(user.id, { user_id: user.id, display_name: null, status: 'active', is_guest: !!user.is_anonymous });
+    st.current = user;
+    const ref = new URL(supabaseUrl).hostname.split('.')[0];
+    await page.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [`sb-${ref}-auth-token`, JSON.stringify(newSession(user))]);
+  };
+  return st;
+}
+
+export async function runAuthFlow({ browser, BASE, DEVICE, supabaseUrl, check, shot }) {
+  const ctx = await browser.newContext(DEVICE);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+
+  const st = await installStandIn(page, supabaseUrl);
+  const { users, profiles, log } = st;
+
+  await page.goto(BASE + '/app.html', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1600);
+
+  const guestId = st.current && st.current.id;
+  check('auth: a guest gets a real (anonymous) account on first launch', !!guestId && users.get(guestId).is_anonymous);
+
+  // Create an account from the Profile tab.
+  await page.locator('nav[aria-label="Main"] button', { hasText: 'Profile' }).click();
+  await page.waitForTimeout(400);
+  await page.locator('button', { hasText: 'Create account' }).first().click();
+  await page.waitForTimeout(300);
+  const simulatedNote = await page.locator('text=Prototype: accounts are simulated').count();
+  check('auth: the "accounts are simulated" note is hidden when connected', simulatedNote === 0);
+  const form = page.locator('form[aria-label="Create your account"]');
+  await form.locator('label', { hasText: 'Name' }).locator('input').fill('Grace');
+  await form.locator('label', { hasText: 'Email' }).locator('input').fill('grace@example.com');
+  const passInput = form.locator('label', { hasText: 'Password' }).locator('input');
+  await passInput.fill('correct-horse-9');
+  // Eye button: show, then hide again.
+  const hiddenAtStart = (await passInput.getAttribute('type')) === 'password';
+  await form.locator('button[aria-label="Show password"]').click();
+  const shown = (await passInput.getAttribute('type')) === 'text' && (await form.locator('button[aria-label="Hide password"][aria-pressed="true"]').count()) === 1;
+  await shot(page, 'auth-password-shown');
+  await form.locator('button[aria-label="Hide password"]').click();
+  const hiddenAgain = (await passInput.getAttribute('type')) === 'password';
+  check('auth: the eye button shows and hides the password', hiddenAtStart && shown && hiddenAgain);
+  check('auth: pressing the eye button does not submit the form', (await form.count()) === 1 && !st.log.some((r) => r.path === '/auth/v1/user' && r.method === 'PUT'));
+  await form.locator('button[type="submit"]').click();
+  await page.waitForTimeout(600);
+  const verify = page.locator('form[aria-label="Check your email"]');
+  check('auth: creating an account shows the "check your email" step', await verify.count() === 1);
+  await shot(page, 'auth-confirm-code');
+  const sentPasswordEarly = log.some((r) => r.body && r.body.password && users.get(guestId).is_anonymous && r.path === '/auth/v1/user' && !log.some((x) => x.path === '/auth/v1/verify'));
+  check('auth: the password is not sent before the email is confirmed', !sentPasswordEarly);
+
+  // Wrong code first, then the right one.
+  await verify.locator('label', { hasText: 'Confirmation code' }).locator('input').fill('000000');
+  await verify.locator('button[type="submit"]').click();
+  await page.waitForTimeout(500);
+  check('auth: a wrong code shows a clear message', await page.locator('[role="alert"]', { hasText: 'code is wrong or has expired' }).count() === 1);
+  await verify.locator('label', { hasText: 'Confirmation code' }).locator('input').fill('123456');
+  await verify.locator('button[type="submit"]').click();
+  await page.waitForTimeout(900);
+  const u = users.get(guestId);
+  check('auth: the guest became a registered account with the SAME user id', u.email === 'grace@example.com' && !u.is_anonymous && u.has_password === true);
+  check('auth: the name is saved to the profile', profiles.get(guestId).display_name === 'Grace' || (u.user_metadata || {}).display_name === 'Grace');
+  const stored = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
+  check('auth: the password is never stored on the device', !stored.includes('correct-horse-9'));
+  const appState = await page.evaluate(() => JSON.parse(localStorage.getItem('rhema-proto-v1') || '{}').acct || {});
+  check('auth: the Profile shows the signed-in account', appState.status === 'signed' && appState.email === 'grace@example.com' && appState.name === 'Grace');
+  await shot(page, 'auth-signed-in');
+
+  // Sign out → fresh guest; local Library stays.
+  await page.locator('button', { hasText: 'Account and security' }).first().click();
+  await page.waitForTimeout(300);
+  await page.locator('button', { hasText: 'Sign out' }).first().click();
+  await page.waitForTimeout(200);
+  await page.locator('button', { hasText: 'Sign out' }).last().click();
+  await page.waitForTimeout(900);
+  const afterOut = await page.evaluate(() => JSON.parse(localStorage.getItem('rhema-proto-v1') || '{}').acct || {});
+  check('auth: signing out returns to guest mode with a new guest session', afterOut.status === 'guest' && !!st.current && st.current.id !== guestId && st.current.is_anonymous);
+
+  // Wrong password on sign-in.
+  await page.locator('nav[aria-label="Main"] button', { hasText: 'Profile' }).click();
+  await page.waitForTimeout(300);
+  const signInBtn = page.locator('button', { hasText: /^Sign in$/ }).first();
+  if (await signInBtn.count()) {
+    await signInBtn.click();
+    await page.waitForTimeout(300);
+    const f = page.locator('form[aria-label="Welcome back"]');
+    await f.locator('label', { hasText: 'Email' }).locator('input').fill('grace@example.com');
+    await f.locator('label', { hasText: 'Password' }).locator('input').fill('wrong-password');
+    await f.locator('button[type="submit"]').click();
+    await page.waitForTimeout(600);
+    check('auth: a wrong password shows a clear message', await page.locator('[role="alert"]', { hasText: 'don’t match an account' }).count() === 1);
+  } else {
+    check('auth: a wrong password shows a clear message', false, 'Sign in button not found');
+  }
+  check('auth: no page errors during the account flows', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+}
