@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RHEMA Admin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+a{color:#414650}a:hover{color:#20232B}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #9298A2;outline-offset:2px}
+.sc{scrollbar-width:thin}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: {{T.bg}}; color: {{T.ink}}; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<!-- Sidebar -->
+<aside style="flex: 1 1 248px; max-width: 100%; box-sizing: border-box; background: {{T.side}}; border-right: 1px solid {{T.line}}; padding: 20px 14px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px">
+<img src="{{logoMark}}" alt="RHEMA" style="display: block; height: 28px; width: auto">
+<span style="height: 20px; width: 1px; background: {{T.lineStrong}}"></span>
+<span style="font-size: 14px; font-weight: 700; color: {{T.sub}}; letter-spacing: 0.02em">Admin</span>
+</div>
+<nav aria-label="Admin sections" style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{navGroups}}" as="g" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="padding: 0 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{T.subtle}}">{{g.label}}</span>
+<sc-for list="{{g.items}}" as="n" hint-placeholder-count="4">
+<button onClick="{{n.go}}" aria-current="{{n.cur}}" style="{{n.style}}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<sc-if value="{{n.i0}}" hint-placeholder-val="{{ true }}"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></sc-if>
+<sc-if value="{{n.i1}}" hint-placeholder-val="{{ false }}"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></sc-if>
+<sc-if value="{{n.i2}}" hint-placeholder-val="{{ false }}"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"></path></sc-if>
+<sc-if value="{{n.i3}}" hint-placeholder-val="{{ false }}"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></sc-if>
+<sc-if value="{{n.i4}}" hint-placeholder-val="{{ false }}"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></sc-if>
+<sc-if value="{{n.i5}}" hint-placeholder-val="{{ false }}"><svg x="0" y="0" width="24" height="24" viewBox="0 0 640 640"><path fill="currentColor" stroke="none" d="M192 576C139 576 96 533 96 480L96 160C96 107 139 64 192 64L496 64C522.5 64 544 85.5 544 112L544 400C544 420.9 530.6 438.7 512 445.3L512 512C529.7 512 544 526.3 544 544C544 561.7 529.7 576 512 576L192 576zM192 448C174.3 448 160 462.3 160 480C160 497.7 174.3 512 192 512L448 512L448 448L192 448zM288 144L288 192L240 192C231.2 192 224 199.2 224 208L224 240C224 248.8 231.2 256 240 256L288 256L288 368C288 376.8 295.2 384 304 384L336 384C344.8 384 352 376.8 352 368L352 256L400 256C408.8 256 416 248.8 416 240L416 208C416 199.2 408.8 192 400 192L352 192L352 144C352 135.2 344.8 128 336 128L304 128C295.2 128 288 135.2 288 144z"></path></svg></sc-if>
+<sc-if value="{{n.i6}}" hint-placeholder-val="{{ false }}"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path></sc-if>
+<sc-if value="{{n.i7}}" hint-placeholder-val="{{ false }}"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></sc-if>
+<sc-if value="{{n.i8}}" hint-placeholder-val="{{ false }}"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></sc-if>
+<sc-if value="{{n.i9}}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></sc-if>
+</svg>
+<span style="flex-grow: 1; text-align: left">{{n.label}}</span>
+<sc-if value="{{n.later}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: {{T.subtle}}">PLANNED</span></sc-if>
+</button>
+</sc-for>
+</div>
+</sc-for>
+</nav>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<div style="border-radius: 12px; border: 1px dashed {{T.lineStrong}}; padding: 12px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700">Prototype · sample data</span><span style="font-size: 12px; line-height: 1.45; color: {{T.sub}}">No backend is connected. Every figure here is generated sample data to demonstrate the interface.</span></div>
+<label style="display: flex; flex-direction: column; gap: 6px; padding: 0 2px; font-size: 12px; font-weight: 600; color: {{T.sub}}">Viewing as (role preview)
+<select value="{{role}}" onChange="{{pickRole}}" style="height: 40px; border-radius: 10px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; padding: 0 10px; font-size: 14px">
+<sc-for list="{{roles}}" as="r" hint-placeholder-count="4"><option value="{{r.id}}">{{r.label}}</option></sc-for>
+</select></label>
+</div>
+</aside>
+
+<!-- Main -->
+<main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<sc-if value="{{hasCrumb}}" hint-placeholder-val="{{ false }}"><button onClick="{{crumbGo}}" style="align-self: flex-start; border: none; background: transparent; color: {{T.sub}}; font-size: 13px; font-weight: 600; padding: 0; display: flex; align-items: center; gap: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>{{crumb}}</button></sc-if>
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">{{title}}</h1>
+<p style="margin: 0; font-size: 14px; color: {{T.sub}}">{{subtitle}}</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<sc-if value="{{showRange}}" hint-placeholder-val="{{ true }}">
+<div role="radiogroup" aria-label="Date range" style="display: flex; gap: 2px; background: {{T.surf2}}; border-radius: 10px; padding: 3px">
+<sc-for list="{{ranges}}" as="r" hint-placeholder-count="3"><button role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}" style="{{r.style}}">{{r.label}}</button></sc-for>
+</div>
+</sc-if>
+<button onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" style="height: 38px; width: 38px; border-radius: 10px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"></path><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.9 4.9 1.4 1.4"></path><path d="m17.7 17.7 1.4 1.4"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.3 17.7-1.4 1.4"></path><path d="m19.1 4.9-1.4 1.4"></path></svg></button>
+<span style="height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 4px; border-radius: 10px; border: 1px solid {{T.line}}; background: {{T.surf}}"><span style="width: 28px; height: 28px; border-radius: 14px; background: {{T.surf2}}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">EA</span><span style="font-size: 13px; font-weight: 600">{{roleLabel}}</span></span>
+</div>
+</header>
+
+<!-- ============ OVERVIEW ============ -->
+<sc-if value="{{vOverview}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="5">
+<div style="border: 1px solid {{T.line}}; background: {{T.surf}}; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: {{T.sub}}; font-weight: 600">{{k.label}}</span>
+<span style="font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{k.value}}</span>
+<span style="font-size: 12px; color: {{T.sub}}"><strong style="color: {{T.ink}}">{{k.delta}}</strong> {{k.note}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px">
+<section style="{{card}}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><h2 style="{{h2}}">Active users</h2>
+<div role="radiogroup" aria-label="Active user measure" style="display: flex; gap: 2px; background: {{T.surf2}}; border-radius: 9px; padding: 3px"><sc-for list="{{auModes}}" as="m" hint-placeholder-count="3"><button role="radio" aria-checked="{{m.on}}" onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button></sc-for></div></div>
+<dc-import name="Chart" kind="line" data="{{auChart}}" hint-size="100%,232px"></dc-import>
+</section>
+<section style="{{card}}">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="{{h2}}">New registrations</h2><span style="font-size: 12px; color: {{T.sub}}">{{regTotal}} in range</span></div>
+<dc-import name="Chart" kind="bar" data="{{regChart}}" hint-size="100%,232px"></dc-import>
+</section>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px">
+<section style="{{card}}">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="{{h2}}">Total users</h2><span style="font-size: 12px; color: {{T.sub}}">Cumulative registrations</span></div>
+<dc-import name="Chart" kind="line" data="{{growthChart}}" hint-size="100%,232px"></dc-import>
+</section>
+<section style="{{card}}">
+<h2 style="{{h2}}">Engagement in range</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{engTiles}}" as="e" hint-placeholder-count="6"><div style="border-radius: 12px; background: {{T.surf2}}; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: {{T.sub}}">{{e.label}}</span><span style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{e.value}}</span></div></sc-for>
+</div>
+</section>
+</div>
+<section style="{{card}}">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="{{h2}}">Recently registered</h2><button onClick="{{goUsers}}" style="border: none; background: transparent; color: {{T.sub}}; font-size: 13px; font-weight: 600; padding: 8px 0">View all users</button></div>
+<div class="sc" style="overflow-x: auto"><table style="{{table}}"><thead><tr><sc-for list="{{recentCols}}" as="c" hint-placeholder-count="5"><th style="{{th}}">{{c}}</th></sc-for></tr></thead>
+<tbody><sc-for list="{{recentRows}}" as="u" hint-placeholder-count="6"><tr onClick="{{u.open}}" style="{{rowHover}}"><td style="{{td}}"><button onClick="{{u.open}}" aria-label="Open {{u.name}}" style="border: none; background: transparent; color: inherit; padding: 0; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{u.av}}">{{u.ini}}</span><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{u.name}}</span><span style="font-size: 12px; color: {{T.sub}}">@{{u.username}}</span></span></button></td><td style="{{td}}">{{u.email}}</td><td style="{{td}}">{{u.joined}}</td><td style="{{td}}">{{u.translation}}</td><td style="{{td}}"><span style="{{u.chip}}">{{u.status}}</span></td></tr></sc-for></tbody></table></div>
+</section>
+</sc-if>
+
+<!-- ============ USERS ============ -->
+<sc-if value="{{vUsers}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{noUserAccess}}" hint-placeholder-val="{{ false }}"><section style="{{card}}"><h2 style="{{h2}}">No access</h2><p style="margin: 0; font-size: 14px; color: {{T.sub}}">The Content editor role manages content only. User records need the Analyst, Admin or Owner role.</p></section></sc-if>
+<sc-if value="{{userAccess}}" hint-placeholder-val="{{ true }}">
+<section style="{{card}}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<label style="flex: 1 1 260px; height: 40px; border-radius: 10px; border: 1px solid {{T.line}}; background: {{T.bg}}; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: {{T.sub}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search users</span><input value="{{uq}}" onChange="{{typeUq}}" placeholder="Search name, username or email" style="flex-grow: 1; min-width: 0; border: none; background: transparent; color: {{T.ink}}; font-size: 14px; outline: none; height: 36px"></label>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{T.sub}}">Status<select value="{{uStatus}}" onChange="{{pickUStatus}}" style="{{select}}"><option value="all">All</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="deactivated">Deactivated</option></select></label>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{T.sub}}">Joined<select value="{{uJoined}}" onChange="{{pickUJoined}}" style="{{select}}"><option value="all">Any time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="older">Over 90 days ago</option></select></label>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: {{T.sub}}"><span>{{uCount}}</span><span>Sample data · not connected</span></div>
+<div class="sc" style="overflow-x: auto"><table style="{{table}}"><thead><tr><sc-for list="{{userCols}}" as="c" hint-placeholder-count="7"><th style="{{th}}">{{c}}</th></sc-for></tr></thead>
+<tbody><sc-for list="{{userRows}}" as="u" hint-placeholder-count="10"><tr onClick="{{u.open}}" style="{{rowHover}}"><td style="{{td}}"><button onClick="{{u.open}}" aria-label="Open {{u.name}}" style="border: none; background: transparent; color: inherit; padding: 0; display: flex; align-items: center; gap: 10px; text-align: left"><span style="{{u.av}}">{{u.ini}}</span><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{u.name}}</span><span style="font-size: 12px; color: {{T.sub}}">@{{u.username}}</span></span></button></td><td style="{{td}}">{{u.email}}</td><td style="{{td}}"><span style="{{u.chip}}">{{u.status}}</span></td><td style="{{td}}">{{u.joined}}</td><td style="{{td}}">{{u.last}}</td><td style="{{tdNum}}">{{u.streak}}</td><td style="{{tdNum}}">{{u.chapters}}</td></tr></sc-for></tbody></table></div>
+<sc-if value="{{uEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 24px; text-align: center; font-size: 14px; color: {{T.sub}}">No users match these filters.</p></sc-if>
+<div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 13px; color: {{T.sub}}"><span>{{pageLabel}}</span><button onClick="{{prevPage}}" disabled="{{noPrev}}" style="{{pagerBtn}}">Previous</button><button onClick="{{nextPage}}" disabled="{{noNext}}" style="{{pagerBtn}}">Next</button></div>
+</section>
+</sc-if>
+</sc-if>
+
+<!-- ============ USER PROFILE ============ -->
+<sc-if value="{{vUser}}" hint-placeholder-val="{{ false }}">
+<section style="{{card}}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<span style="{{pu.avLg}}">{{pu.ini}}</span>
+<div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1; min-width: 200px"><span style="font-size: 20px; font-weight: 700">{{pu.name}}</span><span style="font-size: 14px; color: {{T.sub}}">@{{pu.username}} · {{pu.email}}</span></div>
+<span style="{{pu.chip}}">{{pu.status}}</span>
+<sc-if value="{{canManage}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 8px"><sc-for list="{{pu.actions}}" as="a" hint-placeholder-count="2"><button onClick="{{a.go}}" style="{{a.style}}">{{a.label}}</button></sc-for></div></sc-if>
+<sc-if value="{{cantManage}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{T.sub}}">Read-only for {{roleLabel}}</span></sc-if>
+</div>
+<sc-if value="{{pu.confirm}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 12px; background: {{T.surf2}}; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14px; font-weight: 700">{{pu.confirmTitle}}</span>
+<span style="font-size: 13px; line-height: 1.5; color: {{T.sub}}">{{pu.confirmText}}</span>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Reason (kept in the audit log)<input value="{{reason}}" onChange="{{typeReason}}" placeholder="e.g. Reported spam in shared content" style="height: 40px; border-radius: 10px; border: 1px solid {{T.line}}; background: {{T.surf}}; color: {{T.ink}}; padding: 0 12px; font-size: 14px"></label>
+<div style="display: flex; gap: 8px"><button onClick="{{pu.cancel}}" style="{{btnSecondary}}">Cancel</button><button onClick="{{pu.apply}}" disabled="{{noReason}}" style="{{pu.applyStyle}}">{{pu.applyLabel}}</button></div>
+</div>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px">
+<sc-for list="{{pu.facts}}" as="f" hint-placeholder-count="6"><div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid {{T.line}}"><span style="font-size: 12px; color: {{T.sub}}">{{f.label}}</span><span style="font-size: 14px; font-weight: 600">{{f.value}}</span></div></sc-for>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+<sc-for list="{{pu.stats}}" as="k" hint-placeholder-count="10"><div style="border: 1px solid {{T.line}}; background: {{T.surf}}; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: {{T.sub}}; font-weight: 600">{{k.label}}</span><span style="font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums">{{k.value}}</span><span style="font-size: 12px; color: {{T.sub}}">{{k.note}}</span></div></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px">
+<section style="{{card}}">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="{{h2}}">Reading activity · last 12 weeks</h2><span style="font-size: 12px; color: {{T.sub}}">Chapters per day</span></div>
+<div role="img" aria-label="{{pu.heatAria}}" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{pu.heat}}" as="w" hint-placeholder-count="12"><div style="display: grid; grid-template-rows: repeat(7, 1fr); gap: 4px"><sc-for list="{{w.days}}" as="d" hint-placeholder-count="7"><span title="{{d.tip}}" style="{{d.style}}"></span></sc-for></div></sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: {{T.sub}}">Less<sc-for list="{{heatLegend}}" as="l" hint-placeholder-count="5"><span style="{{l}}"></span></sc-for>More</div>
+</section>
+<section style="{{card}}">
+<h2 style="{{h2}}">Recent sessions</h2>
+<table style="{{table}}"><thead><tr><th style="{{th}}">Date</th><th style="{{th}}">Duration</th><th style="{{th}}">Activity</th></tr></thead>
+<tbody><sc-for list="{{pu.sessions}}" as="x" hint-placeholder-count="6"><tr><td style="{{td}}">{{x.date}}</td><td style="{{td}}">{{x.dur}}</td><td style="{{td}}">{{x.what}}</td></tr></sc-for></tbody></table>
+</section>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px">
+<section style="{{card}}">
+<h2 style="{{h2}}">Reading plans</h2>
+<sc-for list="{{pu.plans}}" as="p" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-bottom: 1px solid {{T.line}}"><div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">{{p.name}}</span><span style="color: {{T.sub}}">{{p.state}}</span></div><span style="height: 4px; border-radius: 2px; background: {{T.line}}; display: block"><span style="display: block; height: 4px; border-radius: 2px; width: {{p.pct}}; background: {{T.series}}"></span></span></div></sc-for>
+<sc-if value="{{pu.noPlans}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: {{T.sub}}">No reading plans started.</p></sc-if>
+</section>
+<section style="{{card}}">
+<div style="display: flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><h2 style="{{h2}}">Private content</h2></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: {{T.sub}}">Admins see activity counts, never the content itself. These belong to the user and are not available in the Admin Dashboard:</p>
+<sc-for list="{{privateItems}}" as="p" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid {{T.line}}; font-size: 14px"><span>{{p.label}}</span><span style="color: {{T.sub}}">{{p.value}}</span></div></sc-for>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: {{T.sub}}">Any future support access must be requested by the user, time-limited and recorded in the audit log.</p>
+</section>
+</div>
+</sc-if>
+
+<!-- ============ ENGAGEMENT ============ -->
+<sc-if value="{{vEngagement}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px">
+<sc-for list="{{features}}" as="f" hint-placeholder-count="6">
+<div style="border: 1px solid {{T.line}}; background: {{T.surf}}; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600; color: {{T.sub}}">{{f.label}}</span>
+<span style="font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums">{{f.pct}}</span>
+<span style="font-size: 12px; color: {{T.sub}}">of active users in range</span>
+<span style="height: 4px; border-radius: 2px; background: {{T.line}}; display: block"><span style="display: block; height: 4px; border-radius: 2px; width: {{f.pct}}; background: {{T.series}}"></span></span>
+<span style="font-size: 12px; color: {{T.sub}}">{{f.detail}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px">
+<section style="{{card}}"><div style="display: flex; justify-content: space-between; align-items: center"><h2 style="{{h2}}">Chapters read per day</h2><span style="font-size: 12px; color: {{T.sub}}">{{chTotal}} in range</span></div><dc-import name="Chart" kind="bar" data="{{chChart}}" hint-size="100%,232px"></dc-import></section>
+<section style="{{card}}"><h2 style="{{h2}}">Most-read books</h2><dc-import name="Chart" kind="hbar" data="{{booksChart}}" hint-size="100%,232px"></dc-import></section>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px">
+<section style="{{card}}"><div style="display: flex; justify-content: space-between; align-items: center"><h2 style="{{h2}}">Prayer minutes per day</h2><span style="font-size: 12px; color: {{T.sub}}">{{prTotal}} sessions in range</span></div><dc-import name="Chart" kind="bar" data="{{prChart}}" hint-size="100%,232px"></dc-import></section>
+<section style="{{card}}"><div style="display: flex; justify-content: space-between; align-items: center"><h2 style="{{h2}}">Audio Bible minutes per day</h2><span style="font-size: 12px; color: {{T.sub}}">{{auTotal}} hours in range</span></div><dc-import name="Chart" kind="bar" data="{{audChart}}" hint-size="100%,232px"></dc-import></section>
+</div>
+</sc-if>
+
+<!-- ============ ANALYTICS ============ -->
+<sc-if value="{{vAnalytics}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+<sc-for list="{{auMultiples}}" as="m" hint-placeholder-count="3"><section style="{{card}}"><div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="{{h2}}">{{m.label}}</h2><span style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{m.now}}</span></div><dc-import name="Chart" kind="line" data="{{m.chart}}" hint-size="100%,160px"></dc-import></section></sc-for>
+</div>
+<section style="{{card}}">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px"><h2 style="{{h2}}">Weekly retention by sign-up cohort</h2><span style="font-size: 12px; color: {{T.sub}}">Share of each cohort active in later weeks</span></div>
+<div class="sc" style="overflow-x: auto"><table style="{{table}}"><thead><tr><th style="{{th}}">Cohort</th><th style="{{th}}">Users</th><sc-for list="{{retCols}}" as="c" hint-placeholder-count="8"><th style="{{thC}}">{{c}}</th></sc-for></tr></thead>
+<tbody><sc-for list="{{retRows}}" as="r" hint-placeholder-count="8"><tr><td style="{{td}}">{{r.label}}</td><td style="{{tdNum}}">{{r.n}}</td><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="8"><td style="{{c.style}}">{{c.text}}</td></sc-for></tr></sc-for></tbody></table></div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px">
+<section style="{{card}}"><h2 style="{{h2}}">Bible translations in use</h2><dc-import name="Chart" kind="hbar" data="{{trChart}}" hint-size="100%,200px"></dc-import></section>
+<section style="{{card}}"><div style="display: flex; justify-content: space-between; align-items: center"><h2 style="{{h2}}">Rabbi adoption</h2><span style="font-size: 12px; color: {{T.sub}}">Weekly actives who asked Rabbi</span></div><dc-import name="Chart" kind="line" data="{{rabbiChart}}" hint-size="100%,200px"></dc-import></section>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px">
+<section style="{{card}}"><h2 style="{{h2}}">Popular reading plans</h2>
+<table style="{{table}}"><thead><tr><th style="{{th}}">Plan</th><th style="{{thR}}">Started</th><th style="{{thR}}">Completed</th><th style="{{thR}}">Completion</th></tr></thead><tbody><sc-for list="{{planRows}}" as="p" hint-placeholder-count="5"><tr><td style="{{td}}">{{p.name}}</td><td style="{{tdNum}}">{{p.started}}</td><td style="{{tdNum}}">{{p.done}}</td><td style="{{tdNum}}">{{p.rate}}</td></tr></sc-for></tbody></table></section>
+<section style="{{card}}"><h2 style="{{h2}}">Popular devotionals</h2>
+<table style="{{table}}"><thead><tr><th style="{{th}}">Devotional</th><th style="{{thR}}">Reads</th><th style="{{thR}}">Saved</th></tr></thead><tbody><sc-for list="{{devoRows}}" as="p" hint-placeholder-count="4"><tr><td style="{{td}}">{{p.name}}</td><td style="{{tdNum}}">{{p.reads}}</td><td style="{{tdNum}}">{{p.saved}}</td></tr></sc-for></tbody></table></section>
+</div>
+</sc-if>
+
+<!-- ============ BIBLE VERSIONS / AUDIO (real prototype configuration) ============ -->
+<sc-if value="{{vBible}}" hint-placeholder-val="{{ false }}">
+<section style="{{card}}">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px"><h2 style="{{h2}}">Translations</h2><span style="font-size: 12px; color: {{T.sub}}">Current RHEMA configuration (real, read-only)</span></div>
+<div class="sc" style="overflow-x: auto"><table style="{{table}}"><thead><tr><th style="{{th}}">Code</th><th style="{{th}}">Name</th><th style="{{th}}">Language</th><th style="{{th}}">Licence</th><th style="{{th}}">Text</th><th style="{{th}}">Audio</th><th style="{{th}}">In app</th></tr></thead>
+<tbody><sc-for list="{{bibleRows}}" as="b" hint-placeholder-count="9"><tr><td style="{{td}}"><strong>{{b.id}}</strong></td><td style="{{td}}">{{b.name}}</td><td style="{{td}}">{{b.lang}}</td><td style="{{td}}">{{b.licence}}</td><td style="{{td}}">{{b.text}}</td><td style="{{td}}">{{b.audio}}</td><td style="{{td}}"><span style="{{b.chip}}">{{b.state}}</span></td></tr></sc-for></tbody></table></div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{T.sub}}">Adding, enabling and ordering translations from here needs the content API and file storage. Until then, translations are bundled with the app.</p>
+</section>
+</sc-if>
+<sc-if value="{{vAudio}}" hint-placeholder-val="{{ false }}">
+<section style="{{card}}">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px"><h2 style="{{h2}}">Audio Bible sources</h2><span style="font-size: 12px; color: {{T.sub}}">Current RHEMA configuration (real, read-only)</span></div>
+<table style="{{table}}"><thead><tr><th style="{{th}}">Translation</th><th style="{{th}}">Source</th><th style="{{th}}">Coverage</th><th style="{{th}}">Status</th></tr></thead>
+<tbody><sc-for list="{{audioRows}}" as="a" hint-placeholder-count="5"><tr><td style="{{td}}"><strong>{{a.id}}</strong></td><td style="{{td}}">{{a.src}}</td><td style="{{td}}">{{a.cov}}</td><td style="{{td}}"><span style="{{a.chip}}">{{a.state}}</span></td></tr></sc-for></tbody></table>
+</section>
+<section style="{{card}}">
+<h2 style="{{h2}}">Focus sounds</h2>
+<table style="{{table}}"><thead><tr><th style="{{th}}">Sound</th><th style="{{th}}">Category</th><th style="{{th}}">Source</th></tr></thead>
+<tbody><sc-for list="{{focusRows}}" as="a" hint-placeholder-count="6"><tr><td style="{{td}}">{{a.name}}</td><td style="{{td}}">{{a.cat}}</td><td style="{{td}}">{{a.src}}</td></tr></sc-for></tbody></table>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{T.sub}}">Planned: upload licensed narration per translation and chapter, check coverage, and publish without an app update.</p>
+</section>
+</sc-if>
+
+<!-- ============ PLANNED SECTIONS ============ -->
+<sc-if value="{{vPlanned}}" hint-placeholder-val="{{ false }}">
+<section style="{{card}}">
+<sc-if value="{{plan.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{plan.logo}}" alt="Rabbi" style="display: block; width: 92px; height: auto"></sc-if>
+<span style="align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; padding: 4px 8px; border-radius: 6px; background: {{T.surf2}}; color: {{T.sub}}">PLANNED · NEEDS BACKEND</span>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; max-width: 720px">{{plan.intro}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px">
+<sc-for list="{{plan.items}}" as="i" hint-placeholder-count="4"><div style="border-radius: 12px; background: {{T.surf2}}; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; font-weight: 700">{{i.t}}</span><span style="font-size: 13px; line-height: 1.5; color: {{T.sub}}">{{i.d}}</span></div></sc-for>
+</div>
+<sc-if value="{{plan.hasNow}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700">Current app settings (real)</span><sc-for list="{{plan.now}}" as="n" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid {{T.line}}; font-size: 14px"><span style="color: {{T.sub}}">{{n.k}}</span><span style="font-weight: 600">{{n.v}}</span></div></sc-for></div></sc-if>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{T.sub}}"><strong style="color: {{T.ink}}">Depends on:</strong> {{plan.deps}}</p>
+</section>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+const THEMES = {
+  light: { bg: '#FAFAFB', side: '#F3F4F6', surf: '#FFFFFF', surf2: '#F0F1F3', ink: '#20232B', sub: '#414650', subtle: '#686E79', line: '#E8E9EC', lineStrong: '#D2D5DA', inv: '#20232B', invInk: '#FAFAFB', series: '#20232B', prev: '#9298A2', grid: '#ECEDF0', danger: '#A33A31', ok: '#3E7A57', warn: '#8A6A1F', seq: ['#F0F1F3', '#C8CBD1', '#9298A2', '#5E636D', '#20232B'] },
+  dark: { bg: '#1B1E25', side: '#20232B', surf: '#262A33', surf2: '#2F343E', ink: '#EEEFF1', sub: '#B8BDC5', subtle: '#9298A2', line: '#353A44', lineStrong: '#4A505B', inv: '#E8E9EC', invInk: '#20232B', series: '#E8E9EC', prev: '#7C828D', grid: '#30353F', danger: '#E38A80', ok: '#85B896', warn: '#D9B56A', seq: ['#2F343E', '#4A505B', '#6E747F', '#A9AEB7', '#E8E9EC'] }
+};
+const NAV = [
+  ['Monitor', [['overview', 'Overview'], ['users', 'Users'], ['engagement', 'Engagement'], ['analytics', 'Analytics']]],
+  ['Manage', [['content', 'Content Management'], ['bible', 'Bible Versions'], ['audio', 'Audio Management'], ['rabbi', 'Rabbi Management'], ['notifications', 'Notifications']]],
+  ['System', [['settings', 'Platform Settings']]]
+];
+const ROLES = [['owner', 'Owner'], ['admin', 'Admin'], ['analyst', 'Analyst'], ['editor', 'Content editor']];
+const PLANS = ['The Gospel of John', 'Proverbs in 31 Days', 'Psalms of Comfort', 'The Sermon on the Mount', 'Foundations of Faith'];
+const PLAN_DAYS = [21, 31, 7, 3, 5];
+const DEVOS = ['Light for the Next Step', 'Rest for the Weary', 'Strength in Waiting', 'The Lord Is My Shepherd'];
+const BOOKS = ['John', 'Psalms', 'Genesis', 'Matthew', 'Romans', 'Proverbs', 'Acts', 'Isaiah'];
+const FIRST = ['Adaeze', 'Tunde', 'Grace', 'Samuel', 'Ifeoma', 'David', 'Ruth', 'Emeka', 'Blessing', 'Daniel', 'Esther', 'Kofi', 'Mary', 'Joseph', 'Funmi', 'Peter', 'Chiamaka', 'John', 'Sarah', 'Ayo', 'Deborah', 'Michael', 'Ngozi', 'Paul', 'Hannah', 'Yemi', 'Joy', 'Seun', 'Lydia', 'Femi'];
+const LAST = ['Okafor', 'Adeyemi', 'Bello', 'Mensah', 'Eze', 'Johnson', 'Okonkwo', 'Balogun', 'Williams', 'Adebayo', 'Nwosu', 'Owusu', 'Ibrahim', 'Taylor', 'Olatunji', 'Afolabi', 'Chukwu', 'Danjuma', 'Smith', 'Ojo'];
+const DAY = 86400000;
+
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// Generated SAMPLE dataset (deterministic) standing in for the analytics API.
+function buildSample() {
+  const r = rng(20261201), H = 180, N = 1240, users = [], dau = new Array(H).fill(0), reg = new Array(H).fill(0);
+  const ch = new Array(H).fill(0), prM = new Array(H).fill(0), prS = new Array(H).fill(0), audM = new Array(H).fill(0), rab = new Array(H).fill(0);
+  for (let i = 0; i < N; i++) {
+    const join = Math.floor(H * Math.pow(r(), 0.75)); // days ago; growth skews recent
+    const fn = FIRST[Math.floor(r() * FIRST.length)], ln = LAST[Math.floor(r() * LAST.length)];
+    const p = 0.05 + 0.55 * Math.pow(r(), 1.8), churn = r() < 0.55 ? Math.max(-1, join - 1 - Math.floor(r() * 24)) : -1;
+    const tr = (() => { const x = r(); return x < 0.52 ? 'KJV' : x < 0.70 ? 'BBE' : x < 0.86 ? 'ASV' : 'YLT'; })();
+    const uses = { audio: r() < 0.38, rabbi: r() < 0.46, prayer: r() < 0.41, devo: r() < 0.57 };
+    const act = []; let longest = 0, run = 0, cur = 0, chapters = 0, prSess = 0, prMin = 0, audMin = 0, rq = 0, devo = 0;
+    reg[join] = (reg[join] || 0) + 1;
+    for (let d = join; d >= 0; d--) {
+      const alive = churn < 0 || d > churn;
+      const on = alive && r() < (d === join ? 0.95 : p);
+      if (on) { act.push(d); run++; longest = Math.max(longest, run);
+        const c = 1 + Math.floor(r() * 3); chapters += c; dau[d]++; ch[d] += c;
+        if (uses.prayer && r() < 0.3) { const m = [5, 10, 10, 15, 20, 30][Math.floor(r() * 6)]; prSess++; prMin += m; prS[d]++; prM[d] += m; }
+        if (uses.audio && r() < 0.45) { const m = 4 + Math.floor(r() * 14); audMin += m; audM[d] += m; }
+        if (uses.rabbi && r() < 0.35) { const q = 1 + Math.floor(r() * 3); rq += q; rab[d]++; }
+        if (uses.devo && r() < 0.4) devo++;
+      } else run = 0;
+    }
+    cur = 0; for (let d = 0; d <= join; d++) { if (act.includes(d)) cur++; else if (d > 0) break; }
+    const plans = []; PLANS.forEach((nm, k) => { if (r() < 0.07 + (k === 0 ? 0.1 : 0)) { const prog = Math.min(1, r() * 1.3); plans.push({ name: nm, pct: prog, done: prog >= 1, days: PLAN_DAYS[k] }); } });
+    const st = r(), status = st < 0.93 ? 'active' : st < 0.975 ? 'suspended' : 'deactivated';
+    const uname = (fn + '.' + ln).toLowerCase() + (i % 7 === 0 ? i % 100 : '');
+    users.push({ id: i, name: fn + ' ' + ln, username: uname, email: uname.replace('.', '_') + '@example.com', join, last: act.length ? act[act.length - 1] : join, act, longest, cur, chapters, prSess, prMin, audMin, rq, devo, plans, status, tr, uses });
+  }
+  // trailing active-user windows
+  const win = (w) => { const out = new Array(H).fill(0); users.forEach((u) => { const set = new Set(u.act); for (let d = 0; d < H; d++) { for (let k = d; k < d + w && k < H; k++) { if (set.has(k)) { out[d]++; break; } } } }); return out; };
+  const wau = win(7), mau = win(30);
+  return { users, H, dau, wau, mau, reg, ch, prM, prS, audM, rab };
+}
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.D = buildSample();
+    this.state = { view: 'overview', theme: 'light', range: 30, role: 'owner', auMode: 'dau', uq: '', uStatus: 'all', uJoined: 'all', page: 0, userId: null, confirm: null, reason: '', overrides: {}, hover: null };
+  }
+  renderVals() {
+    const s = this.state, T = THEMES[s.theme], D = this.D, R = s.range;
+    const fmt = (n) => Math.round(n).toLocaleString('en-GB');
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const dateOf = (ago) => new Date(today.getTime() - ago * DAY);
+    const dLabel = (ago) => { const d = dateOf(ago); return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]; };
+    const rel = (ago) => ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : ago < 30 ? ago + ' days ago' : dLabel(ago);
+    const sum = (arr, a, b) => { let t = 0; for (let i = a; i < b && i < arr.length; i++) t += arr[i]; return t; };
+    const series = (arr) => Array.from({ length: R }, (_, i) => ({ x: dLabel(R - 1 - i), y: arr[R - 1 - i] }));
+    const chart = (arr, unit, extra) => ({ points: series(arr), unit, theme: s.theme, ...(extra || {}) });
+    const statusOf = (u) => s.overrides[u.id] || u.status;
+    const chip = (st) => { const c = st === 'active' ? T.ok : st === 'suspended' ? T.warn : T.sub;
+      return 'display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + T.surf2 + '; color: ' + T.ink + '; box-shadow: inset 3px 0 0 ' + c; };
+    const stLabel = { active: 'Active', suspended: 'Suspended', deactivated: 'Deactivated' };
+    const av = (sz) => 'width: ' + sz + 'px; height: ' + sz + 'px; border-radius: ' + sz / 2 + 'px; background: ' + T.surf2 + '; color: ' + T.ink + '; display: flex; align-items: center; justify-content: center; font-size: ' + Math.round(sz * 0.36) + 'px; font-weight: 700; flex-shrink: 0';
+    const ini = (n) => n.split(' ').map((x) => x[0]).join('').slice(0, 2);
+    const canSee = s.role !== 'editor', canManage = s.role === 'owner' || s.role === 'admin';
+    const segBtn = (on, h) => 'height: ' + (h || 32) + 'px; padding: 0 12px; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; background: ' + (on ? T.surf : 'transparent') + '; color: ' + (on ? T.ink : T.sub) + '; box-shadow: ' + (on ? '0 1px 2px rgba(20,22,28,0.12)' : 'none');
+    const go = (view) => () => this.setState({ view, userId: null, confirm: null, reason: '' });
+    // nav
+    const later = ['content', 'rabbi', 'notifications', 'settings'];
+    let ix = 0;
+    const navGroups = NAV.map(([label, items]) => ({ label, items: items.map(([id, l]) => { const k = ix++, on = s.view === id || (id === 'users' && s.view === 'user');
+      const f = {}; for (let j = 0; j < 10; j++) f['i' + j] = j === k;
+      return { ...f, label: l, later: later.includes(id), cur: on ? 'page' : 'false', go: go(id),
+        style: 'height: 40px; border: none; border-radius: 10px; padding: 0 10px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: ' + (on ? 700 : 500) + '; background: ' + (on ? T.surf : 'transparent') + '; color: ' + (on ? T.ink : T.sub) + '; box-shadow: ' + (on ? '0 1px 2px rgba(20,22,28,0.08), inset 0 0 0 1px ' + T.line : 'none') }; }) }));
+    // common styles
+    const card = 'border: 1px solid ' + T.line + '; background: ' + T.surf + '; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0';
+    const th = 'text-align: left; font-size: 12px; font-weight: 700; color: ' + T.sub + '; padding: 10px 12px; border-bottom: 1px solid ' + T.line + '; white-space: nowrap';
+    const td = 'padding: 10px 12px; border-bottom: 1px solid ' + T.line + '; font-size: 14px; white-space: nowrap; vertical-align: middle';
+    // KPIs
+    const users = D.users, total = users.length, reg = sum(D.reg, 0, R), regPrev = sum(D.reg, R, 2 * R);
+    const pctD = (a, b) => b ? (a >= b ? '+' : '') + Math.round((a - b) / b * 100) + '%' : '—';
+    const avg = (arr, a, b) => sum(arr, a, b) / (b - a);
+    const kpis = [
+      { label: 'Total registered users', value: fmt(total), delta: '+' + fmt(reg), note: 'in the last ' + R + ' days' },
+      { label: 'Daily active (avg)', value: fmt(avg(D.dau, 0, R)), delta: pctD(avg(D.dau, 0, R), avg(D.dau, R, 2 * R)), note: 'vs previous ' + R + ' days' },
+      { label: 'Weekly active', value: fmt(D.wau[0]), delta: pctD(D.wau[0], D.wau[R]), note: 'vs ' + R + ' days ago' },
+      { label: 'Monthly active', value: fmt(D.mau[0]), delta: pctD(D.mau[0], D.mau[R]), note: 'vs ' + R + ' days ago' },
+      { label: 'New registrations', value: fmt(reg), delta: pctD(reg, regPrev), note: 'vs previous ' + R + ' days' }
+    ];
+    const cum = []; { let c = total; for (let d = 0; d < D.H; d++) { cum[d] = c; c -= D.reg[d]; } }
+    const auArr = { dau: D.dau, wau: D.wau, mau: D.mau }[s.auMode];
+    const recent = users.slice().sort((a, b) => a.join - b.join).slice(0, 6);
+    const urow = (u) => { const st = statusOf(u); return { name: u.name, username: u.username, email: u.email, ini: ini(u.name), av: av(32), joined: rel(u.join), last: rel(u.last), translation: u.tr, streak: u.cur, chapters: fmt(u.chapters), status: stLabel[st], chip: chip(st), open: () => this.setState({ view: 'user', userId: u.id, confirm: null, reason: '' }) }; };
+    // users list
+    const q = s.uq.trim().toLowerCase();
+    const filtered = users.filter((u) => (!q || u.name.toLowerCase().includes(q) || u.username.includes(q) || u.email.includes(q)) && (s.uStatus === 'all' || statusOf(u) === s.uStatus)
+      && (s.uJoined === 'all' || (s.uJoined === 'older' ? u.join > 90 : u.join <= +s.uJoined))).sort((a, b) => a.join - b.join);
+    const PG = 12, pages = Math.max(1, Math.ceil(filtered.length / PG)), page = Math.min(s.page, pages - 1);
+    // user profile
+    const U = s.userId != null ? users[s.userId] : null; let pu = {};
+    if (U) { const st = statusOf(U), act = new Set(U.act), rr = rng(U.id + 7);
+      const heat = Array.from({ length: 12 }, (_, w) => ({ days: Array.from({ length: 7 }, (_, d) => { const ago = (11 - w) * 7 + (6 - d), on = act.has(ago), n = on ? 1 + Math.floor(rr() * 4) : 0;
+        return { tip: dLabel(ago) + ': ' + (on ? n + ' chapter' + (n > 1 ? 's' : '') : 'no reading'), style: 'display: block; aspect-ratio: 1; min-height: 10px; border-radius: 3px; background: ' + T.seq[Math.min(4, n)] }; }) }));
+      const sess = U.act.slice(-6).reverse().map((ago) => ({ date: rel(ago), dur: (4 + Math.floor(rr() * 26)) + ' min', what: ['Bible reading', 'Bible + Audio Bible', 'Reading plan', 'Devotional', 'Prayer session', 'Bible + Rabbi'][Math.floor(rr() * 6)] }));
+      const actions = st === 'active' ? [['suspend', 'Suspend'], ['deactivate', 'Deactivate']] : [['reactivate', 'Reactivate']];
+      const freq = U.act.length / Math.max(1, U.join + 1);
+      pu = { name: U.name, username: U.username, email: U.email, ini: ini(U.name), avLg: av(56), status: stLabel[st], chip: chip(st),
+        actions: actions.map(([k, l]) => ({ label: l, go: () => this.setState({ confirm: k, reason: '' }), style: 'height: 38px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 700; ' + (k === 'reactivate' ? 'border: none; background: ' + T.inv + '; color: ' + T.invInk : 'border: 1px solid ' + T.lineStrong + '; background: transparent; color: ' + (k === 'deactivate' ? T.danger : T.ink)) })),
+        confirm: !!s.confirm, confirmTitle: { suspend: 'Suspend ' + U.name + '?', deactivate: 'Deactivate ' + U.name + '?', reactivate: 'Reactivate ' + U.name + '?' }[s.confirm] || '',
+        confirmText: { suspend: 'They can’t sign in until reactivated. Their data is kept.', deactivate: 'The account is closed and hidden from the community. Data is kept for 30 days, then removed, unless reactivated.', reactivate: 'They can sign in again with their existing data.' }[s.confirm] || '',
+        applyLabel: { suspend: 'Suspend account', deactivate: 'Deactivate account', reactivate: 'Reactivate account' }[s.confirm] || '',
+        applyStyle: 'height: 40px; padding: 0 16px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; opacity: ' + (s.reason.trim() ? 1 : 0.45) + '; background: ' + (s.confirm === 'deactivate' ? T.danger : T.inv) + '; color: ' + (s.confirm === 'deactivate' ? '#FFFFFF' : T.invInk),
+        cancel: () => this.setState({ confirm: null, reason: '' }),
+        apply: () => { if (!s.reason.trim()) return; const ns = { suspend: 'suspended', deactivate: 'deactivated', reactivate: 'active' }[s.confirm]; this.setState({ overrides: { ...s.overrides, [U.id]: ns }, confirm: null, reason: '' }); },
+        facts: [['User ID', 'usr_' + String(10000 + U.id)], ['Registered', dLabel(U.join) + ' · ' + rel(U.join)], ['Last active', rel(U.last)], ['Account status', stLabel[st]], ['Preferred translation', U.tr], ['Sign-in method', ['Email', 'Google', 'Email'][U.id % 3]]].map(([label, value]) => ({ label, value })),
+        stats: [['Current streak', U.cur + ' days', ''], ['Longest streak', U.longest + ' days', ''], ['Chapters read', fmt(U.chapters), 'all time'], ['Reading frequency', Math.round(freq * 7 * 10) / 10 + ' days/week', 'since joining'],
+          ['Plans started', U.plans.length, U.plans.filter((x) => x.done).length + ' completed'], ['Devotionals read', U.devo, ''], ['Audio Bible', Math.round(U.audMin / 6) / 10 + ' h', 'listened'],
+          ['Rabbi questions', U.rq, U.uses.rabbi ? 'uses Rabbi' : 'never used'], ['Prayer sessions', U.prSess, fmt(U.prMin) + ' min total'], ['Last activity', rel(U.last), '']].map(([label, value, note]) => ({ label, value, note })),
+        heat, heatAria: 'Reading activity heatmap for the last 12 weeks, ' + U.act.filter((a) => a < 84).length + ' active days', sessions: sess,
+        plans: U.plans.map((x) => ({ name: x.name, state: x.done ? 'Completed' : 'Day ' + Math.max(1, Math.round(x.pct * x.days)) + ' of ' + x.days, pct: Math.round(x.pct * 100) + '%' })), noPlans: U.plans.length === 0 };
+    }
+    // engagement
+    const actR = new Set(); users.forEach((u) => { if (u.act.some((a) => a < R)) actR.add(u.id); });
+    const share = (k) => { let n = 0; users.forEach((u) => { if (actR.has(u.id) && u.uses[k]) n++; }); return Math.round(n / Math.max(1, actR.size) * 100) + '%'; };
+    const planStarted = PLANS.map((_, k) => users.filter((u) => u.plans.some((x) => x.name === PLANS[k])).length);
+    const features = [
+      { label: 'Bible reading', pct: '100%', detail: fmt(sum(D.ch, 0, R)) + ' chapters read' },
+      { label: 'Devotionals', pct: share('devo'), detail: 'Read at least one devotional' },
+      { label: 'Audio Bible', pct: share('audio'), detail: fmt(sum(D.audM, 0, R) / 60) + ' hours listened' },
+      { label: 'Rabbi', pct: share('rabbi'), detail: fmt(sum(D.rab, 0, R)) + ' conversations started' },
+      { label: 'Prayer', pct: share('prayer'), detail: fmt(sum(D.prS, 0, R)) + ' sessions' },
+      { label: 'Reading plans', pct: Math.round(users.filter((u) => actR.has(u.id) && u.plans.length).length / Math.max(1, actR.size) * 100) + '%', detail: 'Have an active or finished plan' }
+    ];
+    const bookVals = BOOKS.map((b, i) => ({ x: b, y: Math.round(sum(D.ch, 0, R) * [0.17, 0.14, 0.1, 0.08, 0.07, 0.06, 0.05, 0.045][i]) }));
+    const trCount = {}; users.forEach((u) => { if (actR.has(u.id)) trCount[u.tr] = (trCount[u.tr] || 0) + 1; });
+    // retention
+    const retCols = ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'Wk 5', 'Wk 6', 'Wk 7', 'Wk 8'];
+    const retRows = Array.from({ length: 8 }, (_, c) => { const hi = 7 * (9 - c), lo = 7 * (8 - c), cohort = users.filter((u) => u.join >= lo && u.join < hi);
+      return { label: 'Week of ' + dLabel(hi - 1), n: cohort.length, cells: retCols.map((_, k) => { const w = k + 1; if (w > 8 - c) return { text: '', style: td };
+        const n = cohort.filter((u) => u.act.some((a) => Math.floor((u.join - a) / 7) === w)).length, rate = cohort.length ? n / cohort.length : 0, step = Math.min(4, Math.floor(rate * 5));
+        return { text: Math.round(rate * 100) + '%', style: td + '; text-align: center; font-variant-numeric: tabular-nums; font-size: 13px; background: ' + T.seq[step] + '; color: ' + (step >= 3 ? (s.theme === 'light' ? '#FAFAFB' : '#20232B') : T.ink) }; }) }; });
+    // planned sections
+    const RP = { content: { intro: 'Publish devotionals, reading plans, teachings and Scripture collections to the app without editing code. Today they are sample content written into the app.',
+        items: [{ t: 'Editorial calendar', d: 'Schedule Verse of the Day, Today’s Devotional and the Home featured carousel.' }, { t: 'Devotional & plan editor', d: 'Rich text, key verses, day-by-day readings, preview on a phone frame.' }, { t: 'Teachings library', d: 'Speakers, ministries, media files and key passages.' }, { t: 'Review & publish', d: 'Drafts, approval by an Admin, versioned publishing and rollback.' }],
+        deps: 'content API, media storage (images and audio), editor and publishing roles.' },
+      rabbi: { intro: 'Configure how Rabbi answers, keeping it Scripture-centred, without seeing anyone’s conversations.',
+        items: [{ t: 'Model & guardrails', d: 'Model choice, system instructions, refusal rules and the requirement to cite passages.' }, { t: 'Usage & cost', d: 'Questions per day, tokens, cost and limits per user.' }, { t: 'Quality review', d: 'Only answers users choose to report, with their consent.' }, { t: 'Feature flags', d: 'Turn Rabbi on or off by region or app version.' }],
+        now: [{ k: 'Answer engine', v: 'Simulated (no AI connected)' }, { k: 'Default answer length', v: 'Balanced' }, { k: 'Scripture references', v: 'On by default' }], hasNow: true,
+        deps: 'AI provider account, Rabbi service with logging of counts only, consented reporting flow.' },
+      notifications: { intro: 'Send announcements and manage the reminders RHEMA schedules for users.',
+        items: [{ t: 'Announcements', d: 'Compose, target (all, inactive, plan readers), schedule and send.' }, { t: 'Reminder templates', d: 'Wording for prayer, plan, devotional and streak reminders.' }, { t: 'Delivery report', d: 'Sent, delivered and opened counts per campaign.' }, { t: 'Quiet hours', d: 'Platform-wide limits so reminders never feel intrusive.' }],
+        now: [{ k: 'Reminder categories in app', v: 'Prayer · Plans · Devotional · Streak · Prayer complete' }, { k: 'Delivery', v: 'In-app while open (prototype)' }], hasNow: true,
+        deps: 'push service (Firebase Cloud Messaging), device token table, scheduler.' },
+      settings: { intro: 'Platform-wide configuration, admin team and security.',
+        items: [{ t: 'Admin team & roles', d: 'Invite admins; Owner, Admin, Analyst and Content editor permissions.' }, { t: 'Security', d: 'Two-factor sign-in, session length, IP allow-list and audit log export.' }, { t: 'App configuration', d: 'Default translation, featured content rules, minimum app version.' }, { t: 'Data & privacy', d: 'Retention periods, data export and deletion requests.' }],
+        now: [{ k: 'App version', v: 'V.0.1 (prototype)' }, { k: 'Default translation', v: 'KJV' }, { k: 'Theme', v: 'Ink & Silver · light and dark' }], hasNow: true,
+        deps: 'admin auth service, roles table, audit log.' } };
+    const titles = { overview: ['Overview', 'How RHEMA is doing'], users: ['Users', 'Everyone registered on RHEMA'], user: [U ? U.name : 'User', 'Activity summary · no private content'], engagement: ['Engagement', 'How people use RHEMA’s features'], analytics: ['Analytics', 'Trends, retention and content performance'], content: ['Content Management', 'Devotionals, plans, teachings and collections'], bible: ['Bible Versions', 'Translations available in RHEMA'], audio: ['Audio Management', 'Audio Bible and Focus sounds'], rabbi: ['Rabbi Management', 'How Rabbi behaves'], notifications: ['Notifications', 'Announcements and reminders'], settings: ['Platform Settings', 'Team, security and configuration'] };
+    const ttl = titles[s.view] || titles.overview;
+    const isPlanned = !!RP[s.view];
+    const audioSrc = { KJV: 'Device narration voice', ASV: 'Device narration voice', BBE: 'Device narration voice', YLT: 'Device narration voice' };
+    const live = (state) => 'display: inline-flex; height: 24px; align-items: center; padding: 0 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: ' + T.surf2 + '; color: ' + T.ink + '; box-shadow: inset 3px 0 0 ' + (state === 'Live' ? T.ok : state === 'Licence needed' ? T.warn : T.sub);
+    return {
+      T, card, th, td, tdNum: td + '; text-align: right; font-variant-numeric: tabular-nums', thR: th + '; text-align: right', thC: th + '; text-align: center',
+      h2: 'margin: 0; font-size: 16px; font-weight: 700', table: 'width: 100%; border-collapse: collapse',
+      select: 'height: 40px; border-radius: 10px; border: 1px solid ' + T.line + '; background: ' + T.surf + '; color: ' + T.ink + '; padding: 0 10px; font-size: 14px',
+      btnSecondary: 'height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid ' + T.lineStrong + '; background: transparent; color: ' + T.ink + '; font-size: 13px; font-weight: 700',
+      pagerBtn: 'height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid ' + T.line + '; background: ' + T.surf + '; color: ' + T.ink + '; font-size: 13px; font-weight: 600',
+      navGroups, roles: ROLES.map(([id, label]) => ({ id, label })), role: s.role, roleLabel: (ROLES.find((r) => r[0] === s.role) || ROLES[0])[1], pickRole: (e) => this.setState({ role: e.target.value, confirm: null }),
+      title: ttl[0], subtitle: ttl[1], hasCrumb: s.view === 'user', crumb: 'Users', crumbGo: go('users'),
+      showRange: ['overview', 'engagement', 'analytics'].includes(s.view),
+      ranges: [7, 30, 90].map((d) => ({ label: d + ' days', on: R === d ? 'true' : 'false', style: segBtn(R === d), pick: () => this.setState({ range: d }) })),
+      toggleTheme: () => this.setState({ theme: s.theme === 'light' ? 'dark' : 'light' }), themeLabel: s.theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme',
+      vOverview: s.view === 'overview', vUsers: s.view === 'users', vUser: s.view === 'user' && !!U, vEngagement: s.view === 'engagement', vAnalytics: s.view === 'analytics', vBible: s.view === 'bible', vAudio: s.view === 'audio', vPlanned: isPlanned,
+      kpis, auModes: [['dau', 'Daily'], ['wau', 'Weekly'], ['mau', 'Monthly']].map(([k, l]) => ({ label: l, on: s.auMode === k ? 'true' : 'false', style: segBtn(s.auMode === k, 28), pick: () => this.setState({ auMode: k }) })),
+      auChart: chart(auArr, 'users'), regChart: chart(D.reg, 'sign-ups'), regTotal: fmt(reg), growthChart: chart(cum, 'users'),
+      engTiles: [['Chapters read', fmt(sum(D.ch, 0, R))], ['Prayer minutes', fmt(sum(D.prM, 0, R))], ['Audio Bible hours', fmt(sum(D.audM, 0, R) / 60)], ['Rabbi conversations', fmt(sum(D.rab, 0, R))], ['Prayer sessions', fmt(sum(D.prS, 0, R))], ['Active users in range', fmt(actR.size)]].map(([label, value]) => ({ label, value })),
+      recentCols: ['User', 'Email', 'Joined', 'Translation', 'Status'], recentRows: recent.map(urow), goUsers: go('users'),
+      noUserAccess: !canSee, userAccess: canSee,
+      uq: s.uq, typeUq: (e) => this.setState({ uq: e.target.value, page: 0 }), uStatus: s.uStatus, pickUStatus: (e) => this.setState({ uStatus: e.target.value, page: 0 }), uJoined: s.uJoined, pickUJoined: (e) => this.setState({ uJoined: e.target.value, page: 0 }),
+      uCount: fmt(filtered.length) + ' of ' + fmt(total) + ' users', userCols: ['User', 'Email', 'Status', 'Joined', 'Last active', 'Streak', 'Chapters'],
+      userRows: filtered.slice(page * PG, page * PG + PG).map(urow), uEmpty: filtered.length === 0,
+      pageLabel: 'Page ' + (page + 1) + ' of ' + pages, noPrev: page === 0, noNext: page >= pages - 1, prevPage: () => this.setState({ page: Math.max(0, page - 1) }), nextPage: () => this.setState({ page: Math.min(pages - 1, page + 1) }),
+      pu, canManage, cantManage: !canManage, reason: s.reason, typeReason: (e) => this.setState({ reason: e.target.value }), noReason: !s.reason.trim(),
+      heatLegend: T.seq.map((c) => 'display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: ' + c),
+      privateItems: [['Personal notes', 'Not visible'], ['Highlights and bookmarks (content)', 'Counts only'], ['Prayer entries', 'Not visible'], ['Rabbi conversations', 'Not visible']].map(([label, value]) => ({ label, value })),
+      features, chChart: chart(D.ch, 'chapters'), chTotal: fmt(sum(D.ch, 0, R)), booksChart: { points: bookVals, unit: 'chapters', theme: s.theme },
+      prChart: chart(D.prM, 'minutes'), prTotal: fmt(sum(D.prS, 0, R)), audChart: chart(D.audM, 'minutes'), auTotal: fmt(sum(D.audM, 0, R) / 60),
+      auMultiples: [['Daily active users', D.dau, avg(D.dau, 0, 1)], ['Weekly active users', D.wau, D.wau[0]], ['Monthly active users', D.mau, D.mau[0]]].map(([label, arr, now]) => ({ label, now: fmt(now), chart: chart(arr, 'users', { compact: true }) })),
+      retCols, retRows,
+      trChart: { points: ['KJV', 'BBE', 'ASV', 'YLT'].map((k) => ({ x: k, y: trCount[k] || 0 })), unit: 'active users', theme: s.theme },
+      rabbiChart: { points: Array.from({ length: Math.min(12, Math.ceil(R / 7) + 4) }, (_, i) => { const L = Math.min(12, Math.ceil(R / 7) + 4), wk = L - 1 - i, ws = wk * 7, act = D.wau[ws] || 1, rq = sum(D.rab, ws, ws + 7); return { x: 'Wk of ' + dLabel(ws + 6), y: Math.round(Math.min(1, rq / act) * 100) }; }), unit: '%', theme: s.theme },
+      planRows: PLANS.map((n, k) => { const st = planStarted[k], dn = users.filter((u) => u.plans.some((x) => x.name === n && x.done)).length; return { name: n, started: fmt(st), done: fmt(dn), rate: st ? Math.round(dn / st * 100) + '%' : '—', st }; }).sort((a, b) => b.st - a.st),
+      devoRows: DEVOS.map((n, k) => ({ name: n, reads: fmt(users.reduce((t, u) => t + (u.devo ? Math.round(u.devo * [0.34, 0.27, 0.22, 0.17][k]) : 0), 0)), saved: fmt(Math.round(users.filter((u) => u.uses.devo).length * [0.21, 0.16, 0.12, 0.1][k])) })),
+      bibleRows: [['KJV', 'King James Version', 'English', 'Public domain', 'Full Bible · bundled', 'Device voice', 'Live'], ['ASV', 'American Standard Version', 'English', 'Public domain', 'Full Bible · bundled', 'Device voice', 'Live'], ['BBE', 'Bible in Basic English', 'English', 'Public domain', 'Full Bible · bundled', 'Device voice', 'Live'], ['YLT', 'Young’s Literal Translation', 'English', 'Public domain', 'Full Bible · bundled', 'Device voice', 'Live'],
+        ['NIV', 'New International Version', 'English', 'Biblica', '—', '—', 'Licence needed'], ['ESV', 'English Standard Version', 'English', 'Crossway', '—', '—', 'Licence needed'], ['NKJV', 'New King James Version', 'English', 'Thomas Nelson', '—', '—', 'Licence needed'], ['NLT', 'New Living Translation', 'English', 'Tyndale House', '—', '—', 'Licence needed'], ['YBCV', 'Bíbélì Mímọ́', 'Yorùbá', 'Bible Society of Nigeria', '—', '—', 'Licence needed']]
+        .map(([id, name, lang, licence, text, audio, state]) => ({ id, name, lang, licence, text, audio, state, chip: live(state) })),
+      audioRows: Object.keys(audioSrc).map((id) => ({ id, src: audioSrc[id], cov: 'All 1,189 chapters (synthesised)', state: 'Live', chip: live('Live') })).concat([{ id: 'Recorded narration', src: 'Licensed audio files', cov: 'None uploaded', state: 'Not set up', chip: live('Not set up') }]),
+      focusRows: [['Warm pad', 'Ambient Pads', 'Generated on device'], ['Deep pad', 'Ambient Pads', 'Generated on device'], ['Gentle rain', 'Rain', 'Generated on device'], ['Flowing stream', 'Nature', 'Generated on device'], ['Soft wind', 'Nature', 'Generated on device'], ['Piano and strings', 'Instrumental Worship', 'Needs licensed recordings']].map(([name, cat, src]) => ({ name, cat, src })),
+      plan: isPlanned ? { ...RP[s.view], hasNow: !!RP[s.view].hasNow, now: RP[s.view].now || [], hasLogo: s.view === 'rabbi', logo: s.theme === 'dark' ? '/_blob/6c3006ce4cde74bfe35cfc045bdab69b' : '/_blob/bf3968c5c0ba76e055c67a55de147c10' } : { items: [], now: [], hasNow: false, hasLogo: false, logo: '' },
+      logoMark: s.theme === 'dark' ? '/_blob/0c81498900ac92a9b4f4c698beebce0c' : '/_blob/1dd8d4c45bd4291fc78fcb0e8941f7e1', rowHover: 'cursor: pointer'
+    };
+  }
+}
+</script>
+</body>
+</html>

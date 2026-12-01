@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chart</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div style="position: relative; width: 100%; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: {{C.sub}}">
+<!-- line / bar plot -->
+<sc-if value="{{isPlot}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px">
+<div aria-hidden="true" style="{{yAxisStyle}}"><sc-for list="{{yTicks}}" as="t" hint-placeholder-count="3"><span style="font-size: 11px; font-variant-numeric: tabular-nums; line-height: 1">{{t}}</span></sc-for></div>
+<div style="position: relative; flex-grow: 1; min-width: 0">
+<div role="img" aria-label="{{aria}}" style="{{plotStyle}}">
+<span aria-hidden="true" style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between"><sc-for list="{{grid}}" as="g" hint-placeholder-count="3"><span style="{{g}}"></span></sc-for></span>
+<sc-if value="{{isLine}}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 1000 200" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true" style="position: absolute; inset: 0; overflow: visible">
+<path d="{{area}}" fill="{{C.fill}}" stroke="none"></path>
+<path d="{{line}}" fill="none" stroke="{{C.series}}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>
+<sc-if value="{{hasHover}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{crossStyle}}"></span><span aria-hidden="true" style="{{dotStyle}}"></span></sc-if>
+</sc-if>
+<sc-if value="{{isBar}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="{{barRowStyle}}"><sc-for list="{{bars}}" as="b" hint-placeholder-count="12"><span style="{{b.style}}"></span></sc-for></div>
+</sc-if>
+<div style="position: absolute; inset: 0; display: flex" onMouseLeave="{{leave}}">
+<sc-for list="{{hits}}" as="h" hint-placeholder-count="12"><span onMouseEnter="{{h.enter}}" style="flex: 1 1 0; height: 100%"></span></sc-for>
+</div>
+<sc-if value="{{hasHover}}" hint-placeholder-val="{{ false }}"><div role="status" style="{{tipStyle}}"><span style="font-size: 11px; color: {{C.sub}}">{{tipX}}</span><span style="font-size: 13px; font-weight: 700; color: {{C.ink}}; font-variant-numeric: tabular-nums">{{tipY}}</span></div></sc-if>
+</div>
+<div aria-hidden="true" style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px"><span>{{xFirst}}</span><span>{{xMid}}</span><span>{{xLast}}</span></div>
+</div>
+</div>
+</sc-if>
+<!-- horizontal bars -->
+<sc-if value="{{isH}}" hint-placeholder-val="{{ false }}">
+<div role="list" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div role="listitem" aria-label="{{r.aria}}" style="display: grid; grid-template-columns: 88px minmax(0, 1fr) 64px; align-items: center; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: {{C.ink}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.x}}</span>
+<span style="height: 14px; display: block; border-radius: 4px; background: {{C.track}}"><span style="{{r.bar}}"></span></span>
+<span style="font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; color: {{C.ink}}">{{r.v}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["line","bar","hbar"],"default":"line"},"data":{"editor":null},"$preview":{"width":560,"height":232}}'>
+const CT = {
+  light: { series: '#20232B', fill: 'rgba(32,35,43,0.06)', grid: '#ECEDF0', sub: '#686E79', ink: '#20232B', track: '#F0F1F3', tip: '#FFFFFF', tipLine: '#E8E9EC', bar: '#414650', barHi: '#20232B', ring: '#FFFFFF' },
+  dark: { series: '#E8E9EC', fill: 'rgba(232,233,236,0.07)', grid: '#30353F', sub: '#9298A2', ink: '#EEEFF1', track: '#2F343E', tip: '#2F343E', tipLine: '#4A505B', bar: '#A9AEB7', barHi: '#EEEFF1', ring: '#262A33' }
+};
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { hi: null }; }
+  renderVals() {
+    const kind = this.props.kind || 'line';
+    const data = this.props.data || { points: Array.from({ length: 30 }, (_, i) => ({ x: 'Day ' + (i + 1), y: Math.round(40 + 20 * Math.sin(i / 4) + i) })), unit: 'sample', theme: 'light' };
+    const C = CT[data.theme] || CT.light, pts = data.points || [], n = pts.length || 1, compact = !!data.compact;
+    const H = compact ? 120 : 180;
+    const max0 = Math.max(1, ...pts.map((p) => p.y)), mag = Math.pow(10, Math.floor(Math.log10(max0))), step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((v) => max0 / v <= 4) || mag * 10;
+    const max = Math.ceil(max0 / step) * step, ticks = []; for (let v = max; v >= 0; v -= step) ticks.push(v);
+    const fmt = (v) => v >= 10000 ? Math.round(v / 1000) + 'k' : v >= 1000 ? (Math.round(v / 100) / 10) + 'k' : String(Math.round(v * 10) / 10);
+    const X = (i) => n === 1 ? 500 : i / (n - 1) * 1000, Y = (v) => 200 - v / max * 200;
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join(' ');
+    const area = pts.length ? line + ' L1000 200 L0 200 Z' : '';
+    const hi = this.state.hi != null && this.state.hi < n ? this.state.hi : null;
+    const hp = hi != null ? pts[hi] : null, leftPct = hi != null ? (kind === 'bar' ? (hi + 0.5) / n * 100 : X(hi) / 10) : 0;
+    const bars = pts.map((p, i) => ({ style: 'flex: 1 1 0; min-width: 1px; align-self: flex-end; height: ' + Math.max(p.y ? 1.5 : 0, p.y / max * 100) + '%; border-radius: ' + (n > 45 ? 2 : 4) + 'px ' + (n > 45 ? 2 : 4) + 'px 0 0; background: ' + (i === hi ? C.barHi : C.bar) }));
+    const hmax = Math.max(1, ...pts.map((p) => p.y)), unit = data.unit || '';
+    const total = pts.reduce((t, p) => t + p.y, 0);
+    return {
+      C, isPlot: kind !== 'hbar', isLine: kind === 'line', isBar: kind === 'bar', isH: kind === 'hbar',
+      yTicks: ticks.map(fmt), grid: ticks.map(() => 'display: block; height: 1px; background: ' + C.grid),
+      yAxisStyle: 'height: ' + H + 'px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; min-width: 28px; margin-top: -5px; padding-bottom: 0',
+      plotStyle: 'position: relative; height: ' + H + 'px',
+      barRowStyle: 'position: absolute; inset: 0; display: flex; align-items: flex-end; gap: ' + (n > 45 ? 1 : 2) + 'px',
+      line, area, bars,
+      hits: pts.map((_, i) => ({ enter: () => this.setState({ hi: i }) })), leave: () => this.setState({ hi: null }),
+      hasHover: hp != null, tipX: hp ? hp.x : '', tipY: hp ? (Math.round(hp.y * 10) / 10).toLocaleString('en-GB') + ' ' + unit : '',
+      tipStyle: 'position: absolute; top: -6px; left: ' + leftPct + '%; transform: translate(' + (leftPct > 70 ? '-105%' : '8px') + ', 0); background: ' + C.tip + '; border: 1px solid ' + C.tipLine + '; border-radius: 8px; padding: 6px 10px; display: flex; flex-direction: column; gap: 1px; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 12px rgba(20,22,28,0.12); z-index: 2',
+      crossStyle: 'position: absolute; top: 0; bottom: 0; left: ' + leftPct + '%; width: 1px; background: ' + C.sub + '; opacity: 0.5; pointer-events: none',
+      dotStyle: hp ? 'position: absolute; left: ' + leftPct + '%; top: ' + (Y(hp.y) / 200 * 100) + '%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 5px; background: ' + C.series + '; box-shadow: 0 0 0 2px ' + C.ring + '; pointer-events: none' : '',
+      xFirst: pts[0] ? pts[0].x : '', xMid: pts[Math.floor(n / 2)] ? pts[Math.floor(n / 2)].x : '', xLast: pts[n - 1] ? pts[n - 1].x : '',
+      aria: (kind === 'line' ? 'Line chart' : 'Bar chart') + ' of ' + unit + ' from ' + (pts[0] ? pts[0].x : '') + ' to ' + (pts[n - 1] ? pts[n - 1].x : '') + '. Latest ' + (pts[n - 1] ? Math.round(pts[n - 1].y) : 0) + ', total ' + Math.round(total) + '.',
+      rows: pts.map((p) => ({ x: p.x, v: Math.round(p.y).toLocaleString('en-GB') + (unit === '%' ? '%' : ''), aria: p.x + ': ' + Math.round(p.y) + ' ' + unit, bar: 'display: block; height: 14px; border-radius: 4px; width: ' + (p.y / hmax * 100) + '%; background: ' + C.bar }))
+    };
+  }
+}
+</script>
+</body>
+</html>

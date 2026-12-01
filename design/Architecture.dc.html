@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RHEMA Admin architecture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+td,th{padding:9px 12px;border-bottom:1px solid #E8E9EC;text-align:left;vertical-align:top;font-size:13px;line-height:1.45}
+th{font-size:12px;color:#414650;font-weight:700;white-space:nowrap}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#F0F1F3;padding:1px 5px;border-radius:4px;color:#20232B}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAFAFB; color: #20232B; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+<div style="max-width: 1120px; margin: 0 auto; padding: 56px 32px 80px; display: flex; flex-direction: column; gap: 40px">
+
+<header style="display: flex; flex-direction: column; gap: 10px">
+<img src="/_blob/7c4b9272abf0536fce40f43b78f9cfca" alt="RHEMA" style="display: block; width: 84px; height: auto; margin-bottom: 8px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: #686E79">RHEMA · ADMIN DASHBOARD</span>
+<h1 style="margin: 0; font-size: 36px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">Implementation architecture</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #414650; max-width: 760px">How the Admin Dashboard joins RHEMA without disturbing the mobile app: one shared backend, a separate admin web app, analytics built from privacy-safe activity events, and permissions by role.</p>
+</header>
+
+<!-- 1 System -->
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">1. Two apps, one backend</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: stretch">
+<div style="border: 1px solid #E8E9EC; background: #FFFFFF; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 700; color: #686E79">CLIENT</span><span style="font-size: 17px; font-weight: 700">RHEMA mobile app</span><span style="font-size: 13px; line-height: 1.55; color: #414650">The five-tab app, unchanged. Adds: sign-in, sync of personal data, and a small event queue that sends activity events (works offline, retries).</span></div>
+<div style="border: 1px solid #20232B; background: #20232B; color: #FAFAFB; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 700; color: #C3C7CE">SHARED BACKEND</span><span style="font-size: 17px; font-weight: 700">RHEMA API</span><span style="font-size: 13px; line-height: 1.55; color: #E8E9EC">Postgres database, auth, file storage. Two separate surfaces: <code style="background: #414650; color: #FAFAFB">/app</code> for users, <code style="background: #414650; color: #FAFAFB">/admin</code> for admins, with different tokens and rules.</span></div>
+<div style="border: 1px solid #E8E9EC; background: #FFFFFF; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 700; color: #686E79">CLIENT</span><span style="font-size: 17px; font-weight: 700">Admin web app</span><span style="font-size: 13px; line-height: 1.55; color: #414650">Separate deployment on its own domain (e.g. admin.rhema.app). Reads aggregates and manages content; never reads private user content.</span></div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #414650">A practical first stack: <strong>Supabase</strong> (Postgres, auth, storage, row-level security, scheduled functions) has a free tier and covers everything below. The admin app can be a static web app (React or plain HTML/JS) calling the admin API.</p>
+</section>
+
+<!-- 2 Auth -->
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">2. Admin sign-in and roles</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #414650">Admins are separate accounts (an <code>admin_users</code> table), invited by an Owner, signed in with email plus two-factor. Every admin request is checked on the server against the role; the interface only hides what the server already refuses. Every change is written to <code>audit_log</code>.</p>
+<div style="overflow-x: auto; border: 1px solid #E8E9EC; border-radius: 14px; background: #FFFFFF"><table style="width: 100%; border-collapse: collapse">
+<thead><tr><th>Permission</th><th>Owner</th><th>Admin</th><th>Analyst</th><th>Content editor</th></tr></thead>
+<tbody>
+<tr><td>View dashboards and analytics</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Content stats only</td></tr>
+<tr><td>View user list and activity summaries</td><td>Yes</td><td>Yes</td><td>Yes (read-only)</td><td>No</td></tr>
+<tr><td>Suspend, deactivate, reactivate accounts</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>Publish devotionals, plans, teachings</td><td>Yes</td><td>Yes</td><td>No</td><td>Draft; Admin approves</td></tr>
+<tr><td>Bible versions, audio, Rabbi configuration</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>Admin team, security, platform settings</td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>Read private notes, prayers, Rabbi conversations</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 3 Events -->
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">3. Activity events the app must send</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #414650">Each event is <code>{ event, user_id, occurred_at, session_id, app_version, props }</code>. Props never contain the text of notes, prayers, highlights or Rabbi messages.</p>
+<div style="overflow-x: auto; border: 1px solid #E8E9EC; border-radius: 14px; background: #FFFFFF"><table style="width: 100%; border-collapse: collapse">
+<thead><tr><th>Event</th><th>Props</th><th>Powers</th></tr></thead>
+<tbody>
+<tr><td><code>session_started</code> / <code>session_ended</code></td><td>duration_s, platform</td><td>DAU / WAU / MAU, session history, last active</td></tr>
+<tr><td><code>account_registered</code></td><td>method (email, google), referrer</td><td>Registrations, growth, cohorts and retention</td></tr>
+<tr><td><code>chapter_read</code></td><td>translation, book, chapter, seconds (sent after 30 s or reaching the end)</td><td>Chapters read, streaks, most-read books, translations in use</td></tr>
+<tr><td><code>audio_played</code></td><td>translation, book, chapter, seconds, source (voice or recorded)</td><td>Audio Bible minutes and adoption</td></tr>
+<tr><td><code>plan_started</code> / <code>plan_day_completed</code> / <code>plan_completed</code></td><td>plan_id, day</td><td>Plans started and completed, completion rate</td></tr>
+<tr><td><code>devotional_opened</code> / <code>devotional_saved</code></td><td>devotional_id</td><td>Devotional engagement, popular devotionals</td></tr>
+<tr><td><code>highlight_created</code>, <code>bookmark_created</code>, <code>note_created</code></td><td>translation, book, chapter (no text)</td><td>Study engagement counts</td></tr>
+<tr><td><code>rabbi_conversation_started</code> / <code>rabbi_question_asked</code></td><td>has_scripture_context (true or false)</td><td>Rabbi adoption and frequency (no message text)</td></tr>
+<tr><td><code>prayer_session_completed</code></td><td>minutes, theme, ended_early</td><td>Prayer sessions and minutes</td></tr>
+<tr><td><code>focus_sound_played</code></td><td>sound_id, seconds</td><td>Focus feature usage</td></tr>
+<tr><td><code>notification_opened</code></td><td>category</td><td>Reminder effectiveness</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 4 Data model -->
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">4. Data structures</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px">
+<div style="border: 1px solid #E8E9EC; background: #FFFFFF; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 15px; font-weight: 700">Users and access</span><span style="font-size: 13px; line-height: 1.7; color: #414650"><code>users</code> id, name, username, email, status, created_at, last_active_at<br><code>user_settings</code> translation, theme, audio, notification choices<br><code>admin_users</code> id, email, role, two-factor, invited_by<br><code>audit_log</code> admin_id, action, target, reason, at</span></div>
+<div style="border: 1px solid #E8E9EC; background: #FFFFFF; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 15px; font-weight: 700">Analytics</span><span style="font-size: 13px; line-height: 1.7; color: #414650"><code>activity_events</code> raw events, kept 13 months<br><code>user_daily_stats</code> user, day, chapters, audio_s, prayer_min, rabbi_q, sessions<br><code>platform_daily_stats</code> day, dau, wau, mau, signups, per-feature totals<br><code>cohort_retention</code> signup week, week n, active share</span></div>
+<div style="border: 1px solid #E8E9EC; background: #FFFFFF; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 15px; font-weight: 700">Content and configuration</span><span style="font-size: 13px; line-height: 1.7; color: #414650"><code>translations</code> code, name, language, licence, enabled, text_file<br><code>audio_sources</code> translation, kind (voice, recorded), files, coverage<br><code>content_items</code> type, title, body, status (draft, published), schedule<br><code>reading_plans</code> + <code>plan_days</code>; <code>rabbi_config</code>; <code>announcements</code></span></div>
+<div style="border: 1px solid #E8E9EC; background: #FFFFFF; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 15px; font-weight: 700">Private (user-only, never in admin)</span><span style="font-size: 13px; line-height: 1.7; color: #414650"><code>notes</code>, <code>highlights</code>, <code>bookmarks</code>, <code>collections</code>, <code>prayer_entries</code>, <code>rabbi_conversations</code>. Row-level security allows the owner only. The admin API has no route that reads them.</span></div>
+</div>
+</section>
+
+<!-- 5 Pipeline -->
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">5. From events to dashboard</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px">
+<div style="border-radius: 12px; background: #F0F1F3; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700; color: #686E79">1 · CAPTURE</span><span style="font-size: 13px; line-height: 1.5">App queues events and sends them in batches.</span></div>
+<div style="border-radius: 12px; background: #F0F1F3; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700; color: #686E79">2 · STORE</span><span style="font-size: 13px; line-height: 1.5">API validates and writes to <code>activity_events</code>.</span></div>
+<div style="border-radius: 12px; background: #F0F1F3; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700; color: #686E79">3 · ROLL UP</span><span style="font-size: 13px; line-height: 1.5">Hourly and nightly jobs fill the daily stats and cohort tables.</span></div>
+<div style="border-radius: 12px; background: #F0F1F3; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700; color: #686E79">4 · SERVE</span><span style="font-size: 13px; line-height: 1.5">Admin API returns aggregates for a date range.</span></div>
+<div style="border-radius: 12px; background: #F0F1F3; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700; color: #686E79">5 · SHOW</span><span style="font-size: 13px; line-height: 1.5">Dashboard charts replace the sample generator with API calls.</span></div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #414650">The prototype’s sample generator returns the same shapes the admin API will return (daily series, user summaries, cohort rows), so wiring real data means swapping one data source, not redesigning screens.</p>
+</section>
+
+<!-- 6 Phases -->
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">6. Build order</h2>
+<div style="overflow-x: auto; border: 1px solid #E8E9EC; border-radius: 14px; background: #FFFFFF"><table style="width: 100%; border-collapse: collapse">
+<thead><tr><th>Phase</th><th>Delivers</th><th>Unlocks in the dashboard</th></tr></thead>
+<tbody>
+<tr><td><strong>1. Accounts and sync</strong></td><td>User accounts, guest-to-account migration, synced personal data</td><td>Users list, profiles, status management</td></tr>
+<tr><td><strong>2. Events and rollups</strong></td><td>Event queue in app, events table, daily jobs</td><td>Overview, Engagement, Analytics with real figures</td></tr>
+<tr><td><strong>3. Content API</strong></td><td>Content tables, media storage, publishing</td><td>Content Management, Bible Versions, Audio Management</td></tr>
+<tr><td><strong>4. Services</strong></td><td>Rabbi service, push notifications</td><td>Rabbi Management, Notifications</td></tr>
+<tr><td><strong>5. Hardening</strong></td><td>Two-factor, audit export, data retention, backups</td><td>Platform Settings</td></tr>
+</tbody></table></div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3000}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+html, body, #root { height: 100%; }
+body { background: #E8E9EC; }
+@media (prefers-color-scheme: dark) { body { background: #121419; } }
+
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; }
+.stage__device { transform-origin: top left; width: max-content; }
+
+/* Phone-sized screens: no device frame, the app screen fills the viewport. */
+.stage--bare { background: #121419; }
+.stage--bare .stage__device > div { width: 390px !important; height: 844px !important; padding: 0 !important; border-radius: 0 !important; background: none !important; }
+.stage--bare [data-screen] { border-radius: 0 !important; }
