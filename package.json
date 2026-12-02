@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "test": "node tests/run.mjs",
     "supabase": "supabase",
-    "test:db": "node --test tests/db/accounts.test.mjs",
+    "test:db": "node --test \"tests/db/*.test.mjs\"",
     "check:supabase": "node scripts/check-supabase.mjs",
     "db:push:dry": "supabase db push --dry-run",
     "test:live-guests": "node scripts/live-guest-test.mjs",

@@ -79,9 +79,30 @@ export function createAuth(supabase) {
     state.user = session ? session.user : null;
     await loadProfile();
     emit();
+    recordActivity();
     // A session arriving from another tab (the email link opened there) may be
     // the confirmation we are waiting for.
     if (pending && !completing) completeIfConfirmed();
+  }
+
+  // Tell RHEMA "this person used the app today" (for the admin's active-user
+  // counts and "last active"). Only the fact of a visit is sent, never what was
+  // read or written; at most once a day per device and account.
+  let recordedKey = null;
+  function recordActivity() {
+    const u = state.user;
+    if (!u) return;
+    const key = u.id + ':' + new Date().toISOString().slice(0, 10);
+    if (recordedKey === key) return;
+    try { if (localStorage.getItem('rhema-activity') === key) { recordedKey = key; return; } } catch {}
+    recordedKey = key;
+    api.rpc('record_activity').then(({ error }) => {
+      if (error) { recordedKey = null; return; } // try again on the next visit
+      try { localStorage.setItem('rhema-activity', key); } catch {}
+    });
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recordActivity(); });
   }
 
   // ---- Waiting for the emailed confirmation link -------------------------------

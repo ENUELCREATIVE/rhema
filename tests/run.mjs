@@ -375,6 +375,48 @@ try {
     const keys = await page.evaluate(() => Object.keys(localStorage));
     check('admin: its sign-in is stored apart from the app\'s', keys.includes('rhema-admin-auth') && !keys.some((k) => k.startsWith('sb-') && k.endsWith('-auth-token')));
     check('admin: only one two-step setup was started', (st.enrolls || 0) === 1, `${st.enrolls} started`);
+
+    // Stage 2: real accounts, no sample data, status changes, sign out.
+    const aside = page.locator('aside');
+    const main = page.locator('main');
+    await page.waitForTimeout(400);
+    check('admin live: no sample-data box or role preview', (await page.locator('text=Prototype · sample data').count()) === 0 && (await aside.locator('select').count()) === 0);
+    check('admin live: sidebar shows the signed-in Owner', (await aside.locator('text=owner@example.com').count()) === 1 && (await aside.locator('button', { hasText: 'Sign out' }).count()) === 1);
+    const kpiTotal = await main.locator('span', { hasText: /^Total users$/ }).locator('xpath=following-sibling::span[1]').textContent();
+    check('admin live: Overview counts the real accounts', kpiTotal === '3', `got ${kpiTotal}`);
+    check('admin live: Recently registered lists real accounts', (await main.locator('text=Ruth Reader').count()) >= 1 && (await main.locator('td', { hasText: /^Guest$/ }).count()) >= 1);
+    await page.screenshot({ path: path.join(out, 'admin-live-overview.png') });
+
+    await aside.locator('button', { hasText: 'Users' }).click();
+    await page.waitForTimeout(300);
+    check('admin live: Users says the data is live', (await main.locator('text=Live from Supabase').count()) === 1);
+    check('admin live: Users lists every account', (await main.locator('tbody tr').count()) === 3);
+    await main.locator('label', { hasText: 'Type' }).locator('select').selectOption('guest');
+    await page.waitForTimeout(200);
+    check('admin live: the Guests filter shows only guests', (await main.locator('tbody tr').count()) === 1 && (await main.locator('tbody', { hasText: 'Guest account' }).count()) === 1);
+    await main.locator('label', { hasText: 'Type' }).locator('select').selectOption('all');
+    await page.screenshot({ path: path.join(out, 'admin-live-users.png') });
+
+    await main.locator('button[aria-label="Open Ruth Reader"]').click();
+    await page.waitForTimeout(300);
+    const ruth = st.dash[0];
+    check('admin live: the profile shows the real account facts', (await main.locator(`text=${ruth.uid}`).count()) === 1 && (await main.locator('text=Android phone').count()) >= 1);
+    check('admin live: untracked figures say so instead of sample numbers', (await main.locator('text=Not tracked yet').count()) >= 1 && (await main.locator('text=Chapters read').count()) === 0);
+    await page.screenshot({ path: path.join(out, 'admin-live-profile.png') });
+    await main.locator('button', { hasText: /^Suspend$/ }).click();
+    await main.locator('label', { hasText: 'Reason' }).locator('input').fill('Test: spam reports');
+    await main.locator('button', { hasText: 'Suspend account' }).click();
+    await page.waitForTimeout(900);
+    check('admin live: Suspend goes to the database with the reason', st.statusChanges.length === 1 && st.statusChanges[0].p_status === 'suspended' && st.statusChanges[0].p_reason === 'Test: spam reports' && st.statusChanges[0].p_user === ruth.uid);
+    check('admin live: the profile then shows Suspended and Reactivate', (await main.locator('span', { hasText: /^Suspended$/ }).count()) >= 1 && (await main.locator('button', { hasText: /^Reactivate$/ }).count()) === 1);
+
+    await aside.locator('button', { hasText: 'Engagement' }).click();
+    await page.waitForTimeout(300);
+    check('admin live: Engagement says "No data yet" instead of sample charts', (await main.locator('text=No data yet').count()) === 1 && (await main.locator('text=Chapters read per day').count()) === 0);
+
+    await aside.locator('button', { hasText: 'Sign out' }).click();
+    await page.waitForTimeout(800);
+    check('admin live: Sign out returns to the sign-in screen', (await signInForm.count()) === 1 && !(await dashboardShown()));
     check('admin: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
 

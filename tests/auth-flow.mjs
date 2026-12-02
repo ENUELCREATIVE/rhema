@@ -14,7 +14,17 @@ const jwt = (user, aal = 'aal1') => `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(
 // `accounts` (email → { password, role }) lets the stand-in play password
 // sign-in, the admin role and two-step (TOTP) setup; the correct code is 123456.
 export async function installStandIn(page, supabaseUrl, { liveHealth = false, anonDelayMs = 0, accounts = {} } = {}) {
-  const st = { users: new Map(), profiles: new Map(), log: [], current: null, anonSignups: 0, aal: 'aal1' };
+  const st = { users: new Map(), profiles: new Map(), log: [], current: null, anonSignups: 0, aal: 'aal1', statusChanges: [] };
+  // Accounts the admin dashboard sees (same shape as api.admin_dashboard()).
+  const ago = (d) => new Date(Date.now() - d * 86400000).toISOString();
+  st.dash = [
+    { uid: randomUUID(), name: 'Ruth Reader', username: 'ruth', email: 'ruth@example.com', status: 'active', is_guest: false, verified: true, created_at: ago(2), last_active_at: ago(0), device: 'Android phone', act: [0, 1, 2] },
+    { uid: randomUUID(), name: 'Guest', username: null, email: '', status: 'active', is_guest: true, verified: false, created_at: ago(1), last_active_at: ago(1), device: 'iPhone or iPad', act: [1] },
+    { uid: randomUUID(), name: 'Samuel Mensah', username: 'samuel', email: 'samuel@example.com', status: 'active', is_guest: false, verified: false, created_at: ago(40), last_active_at: ago(9), device: 'Computer', act: [9, 20, 39] },
+  ];
+  st.dashboard = () => ({ generated_at: new Date().toISOString(), today: new Date().toISOString().slice(0, 10), days: 180, truncated: false,
+    totals: { users: st.dash.length, registered: st.dash.filter((u) => !u.is_guest).length, guests: st.dash.filter((u) => u.is_guest).length, verified: st.dash.filter((u) => u.verified && !u.is_guest).length, suspended: st.dash.filter((u) => u.status !== 'active').length },
+    users: st.dash.map((u) => ({ ...u })) });
   const newSession = (user, aal = 'aal1') => ({ access_token: jwt(user, aal), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: randomUUID(), user });
   const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) });
 
@@ -79,6 +89,20 @@ export async function installStandIn(page, supabaseUrl, { liveHealth = false, an
       const a = st.current && accounts[st.current.email];
       return json(route, 200, [{ role: a ? a.role || null : null, mfa_verified: st.aal === 'aal2' }]);
     }
+    // Stage 2: daily activity (the app) and the admin dashboard data.
+    if (p === '/rest/v1/rpc/record_activity') { st.activity = (st.activity || 0) + 1; return route.fulfill({ status: 204, body: '' }); }
+    if (p === '/rest/v1/rpc/admin_dashboard') {
+      const a = st.current && accounts[st.current.email];
+      if (!a || !a.role) return json(route, 403, { code: '42501', message: 'not_authorized' });
+      if (st.aal !== 'aal2') return json(route, 403, { code: '42501', message: 'mfa_required' });
+      return json(route, 200, st.dashboard());
+    }
+    if (p === '/rest/v1/rpc/admin_set_user_status') {
+      const u = st.dash.find((x) => x.uid === body.p_user);
+      if (!u || st.aal !== 'aal2') return json(route, 400, { message: 'not_found' });
+      u.status = body.p_status; st.statusChanges.push(body);
+      return route.fulfill({ status: 204, body: '' });
+    }
     if (p === '/auth/v1/logout') { st.current = null; st.aal = 'aal1'; return route.fulfill({ status: 204, body: '' }); }
     if (p === '/rest/v1/rpc/my_account_status') {
       const u = st.current;
@@ -123,6 +147,10 @@ export async function runAuthFlow({ browser, BASE, DEVICE, supabaseUrl, check, s
 
   const guestId = st.current && st.current.id;
   check('auth: a guest gets a real (anonymous) account on first launch', !!guestId && users.get(guestId).is_anonymous);
+  check('activity: the app records today\'s visit once', st.activity === 1, `${st.activity || 0} calls`);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(1200);
+  check('activity: reopening the same day sends nothing more', st.activity === 1, `${st.activity} calls`);
 
   // Create an account from the Profile tab.
   await page.locator('nav[aria-label="Main"] button', { hasText: 'Profile' }).click();

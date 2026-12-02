@@ -121,6 +121,18 @@ export function createAdmin(client) {
     },
 
     // ---- Data (each call is checked by the database: Owner/Admin role + aal2) ----
+    // Everything the Overview, Users and user profile screens need: accounts,
+    // activity days and devices (no private content). `days` of history.
+    async dashboard(days = 180) {
+      if (state.stage !== 'ready') return { ok: false, message: 'Sign in first.' };
+      const { data, error } = await api.rpc('admin_dashboard', { p_days: days });
+      if (error) {
+        if (String(error.message || '').includes('mfa_required')) { await evaluate(); return { ok: false, message: 'Your two-step sign-in expired. Sign in again.' }; }
+        return { ok: false, message: explain(error) };
+      }
+      return { ok: true, data };
+    },
+
     async listUsers({ search = '', status = null, limit = 50, offset = 0 } = {}) {
       if (state.stage !== 'ready') return { ok: false, message: 'Sign in first.' };
       const { data, error } = await api.rpc('admin_users_list', { p_search: search || null, p_status: status, p_limit: limit, p_offset: offset });
