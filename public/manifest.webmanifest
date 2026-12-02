@@ -1,0 +1,18 @@
+{
+  "id": "/app.html",
+  "name": "RHEMA",
+  "short_name": "RHEMA",
+  "description": "Read the Bible, pray and study with RHEMA.",
+  "start_url": "/app.html?source=home-screen",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#20232B",
+  "theme_color": "#121419",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

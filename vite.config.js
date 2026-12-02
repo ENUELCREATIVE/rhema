@@ -2,7 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import { resolve } from 'node:path';
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const __dirname = import.meta.dirname;
 
@@ -50,8 +51,37 @@ function servePageAtRoot() {
   };
 }
 
+// Installable app: give public/sw.js this release's version and the list of
+// files the app needs to open offline. Builds without the app (admin, website)
+// get no service worker or manifest at all.
+function installableApp() {
+  let outDir = resolve(__dirname, 'dist');
+  return {
+    name: 'rhema-installable-app',
+    apply: 'build',
+    configResolved(config) { outDir = resolve(config.root, config.build.outDir); },
+    closeBundle() {
+      const sw = resolve(outDir, 'sw.js');
+      if (SITE !== 'all' && SITE !== 'app') {
+        for (const f of ['sw.js', 'manifest.webmanifest']) rmSync(resolve(outDir, f), { force: true });
+        rmSync(resolve(outDir, 'icons'), { recursive: true, force: true });
+        return;
+      }
+      const html = readFileSync(resolve(outDir, 'app.html'), 'utf8');
+      const assets = [...new Set([...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]))];
+      const precache = ['/app.html', ...assets, '/manifest.webmanifest', '/icons/icon-192.png', '/icons/apple-touch-icon.png', '/brand/rhema-mark-ink.png', '/brand/rhema-mark-light.png'];
+      const build = createHash('sha256').update(html).digest('hex').slice(0, 12);
+      const src = readFileSync(sw, 'utf8')
+        .replace("const BUILD = '__RHEMA_BUILD__';", `const BUILD = ${JSON.stringify(build)};`)
+        .replace('const PRECACHE = __RHEMA_PRECACHE__;', `const PRECACHE = ${JSON.stringify(precache)};`);
+      if (/const (BUILD|PRECACHE) = '?__RHEMA_/.test(src)) throw new Error('sw.js: version or file list not filled in');
+      writeFileSync(sw, src);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), servePageAtRoot(), ...(mode === 'phone' ? [basicSsl()] : [])],
+  plugins: [react(), servePageAtRoot(), installableApp(), ...(mode === 'phone' ? [basicSsl()] : [])],
   server: mode === 'phone' ? { host: '0.0.0.0', port: 5173, strictPort: true } : undefined,
   build: {
     chunkSizeWarningLimit: 1500,

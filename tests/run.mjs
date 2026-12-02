@@ -152,6 +152,107 @@ try {
     await ctx.close();
   }
 
+  // 6b. Installable app: Chrome accepts it as installable, the icons load, and
+  // after one visit it opens and shows the Bible with no connection.
+  {
+    const { ctx, page, errors } = await open('android', '/app.html');
+    await page.waitForFunction(() => document.documentElement.dataset.sw === 'ready', null, { timeout: 15000 }).catch(() => {});
+    check('install: offline support is active', (await page.evaluate(() => document.documentElement.dataset.sw)) === 'ready');
+    const cdp = await ctx.newCDPSession(page);
+    const inst = await cdp.send('Page.getInstallabilityErrors').catch((e) => ({ installabilityErrors: [{ errorId: String(e.message) }] }));
+    // Test browsers run in private mode, where Chrome never offers installation; every other requirement must pass.
+    const instErr = inst.installabilityErrors.map((e) => e.errorId).filter((id) => id !== 'in-incognito');
+    check('install: Chrome accepts RHEMA as an installable app', instErr.length === 0, instErr.join(', '));
+    const man = await page.evaluate(async () => (await fetch('/manifest.webmanifest')).json());
+    check('install: manifest names the app RHEMA and opens full-screen', man.name === 'RHEMA' && man.display === 'standalone');
+    const icons = await page.evaluate(async (list) => Promise.all(list.map((i) => new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth + 'x' + im.naturalHeight === i.sizes); im.onerror = () => res(false); im.src = i.src; }))), man.icons);
+    check('install: every icon loads at its stated size', icons.every(Boolean), JSON.stringify(icons));
+    check('install: iPhone home-screen icon is set', await page.evaluate(async () => { const l = document.querySelector('link[rel="apple-touch-icon"]'); return !!l && (await fetch(l.href)).ok; }));
+
+    // Give the Bible text a moment to be stored (it loads before offline support starts).
+    await page.waitForFunction(async () => (await (await caches.open('rhema-bibles-v1')).keys()).length > 0, null, { timeout: 15000, polling: 500 }).catch(() => {});
+    await ctx.setOffline(true);
+    await page.reload({ waitUntil: 'load' }).catch(() => {});
+    await page.waitForTimeout(2500);
+    check('offline: RHEMA opens with no connection', (await page.locator('nav[aria-label="Main"]').count()) === 1);
+    await page.locator('nav[aria-label="Main"] button', { hasText: 'Bible' }).click();
+    await page.waitForTimeout(800);
+    const verse = await page.locator('text=There was a man of the Pharisees').count();
+    check('offline: the Bible opened before can be read offline', verse > 0);
+    await shot(page, 'offline-bible');
+    await ctx.setOffline(false);
+    check('install: no page errors', errors.filter((e) => !/Failed to fetch|ERR_INTERNET_DISCONNECTED|net::/.test(e)).length === 0, errors.join(' | '));
+    await ctx.close();
+
+    const a = await open('desktop', '/admin.html');
+    await a.page.waitForTimeout(1500);
+    check('install: the admin site does not install offline support', !(await a.page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()))));
+    await a.ctx.close();
+  }
+
+  // 6c. Install option on Profile (approved designs A and B).
+  {
+    const toProfile = async (page) => { await page.locator('nav[aria-label="Main"] button', { hasText: 'Profile' }).click(); await page.waitForTimeout(400); };
+    const row = (page) => page.locator('button', { hasText: 'Install RHEMA' });
+
+    // Android: the browser offers installation; the row opens its dialog.
+    {
+      const { ctx, page, errors } = await open('android', '/app.html');
+      await page.evaluate(() => {
+        const e = new Event('beforeinstallprompt');
+        e.prompt = () => { window.__installPrompted = true; };
+        e.userChoice = Promise.resolve({ outcome: 'accepted' });
+        window.dispatchEvent(e);
+      });
+      await toProfile(page);
+      check('install row: shown on Android when the browser offers installation', (await row(page).count()) === 1);
+      await row(page).scrollIntoViewIfNeeded();
+      await shot(page, 'install-row-android');
+      await row(page).click();
+      await page.waitForTimeout(500);
+      check('install row: Android opens the browser\'s install dialog', await page.evaluate(() => window.__installPrompted === true));
+      check('install row: a confirmation shows after accepting', (await page.locator('text=being added to your home screen').count()) === 1);
+      check('install row: Android: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // Android without an offer from the browser (not supported, or already installed): no row.
+    {
+      const { ctx, page } = await open('android', '/app.html');
+      await toProfile(page);
+      check('install row: hidden when the browser can\'t install', (await row(page).count()) === 0);
+      await ctx.close();
+    }
+    // iPhone: the row opens the Add to Home Screen steps.
+    {
+      const { ctx, page, errors } = await open('iphone', '/app.html');
+      await toProfile(page);
+      check('install row: shown on iPhone', (await row(page).count()) === 1);
+      await row(page).click();
+      await page.waitForTimeout(400);
+      const sheet = page.locator('section[aria-label="Add RHEMA to your home screen"]');
+      check('install row: iPhone shows the three Add to Home Screen steps', (await sheet.count()) === 1 && (await sheet.locator('text=Choose Add to Home Screen').count()) === 1 && (await sheet.locator('text=Tap Add').count()) === 1);
+      check('install sheet: fits on screen', await sheet.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight + 1; }));
+      await shot(page, 'install-sheet-iphone');
+      await sheet.locator('button', { hasText: 'Got it' }).click();
+      await page.waitForTimeout(300);
+      check('install sheet: Got it closes it', (await sheet.count()) === 0);
+      check('install row: iPhone: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // iPhone, opened from the home screen (already installed): no row.
+    {
+      const ctx = await browser.newContext(DEVICES.iphone);
+      await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true }));
+      const page = await ctx.newPage();
+      if (supabaseUrl) await installStandIn(page, supabaseUrl, { liveHealth: true });
+      await page.goto(BASE + '/app.html', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(1600);
+      await toProfile(page);
+      check('install row: hidden once RHEMA is installed', (await row(page).count()) === 0);
+      await ctx.close();
+    }
+  }
+
   // 7. Backend: with .env.local the app must reach Supabase (read-only health
   // check); without it the app must still run on its simulated data.
   {

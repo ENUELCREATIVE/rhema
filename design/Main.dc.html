@@ -794,6 +794,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <sc-if value="{{r.icShield}}" hint-placeholder-val="{{ false }}"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></sc-if>
 <sc-if value="{{r.icHelp}}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></sc-if>
 <sc-if value="{{r.icInfo}}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></sc-if>
+<sc-if value="{{r.icInstall}}" hint-placeholder-val="{{ false }}"><rect width="14" height="20" x="5" y="2" rx="2"></rect><path d="M12 6v7"></path><path d="m9 10 3 3 3-3"></path><path d="M11 18h2"></path></sc-if>
 <sc-if value="{{r.icOut}}" hint-placeholder-val="{{ false }}"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></sc-if>
 </svg>
 </span>
@@ -1329,6 +1330,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 </form>
 </sc-if>
 
+<!-- Install on iPhone / iPad: Safari has no install dialog, so show the steps -->
+<sc-if value="{{sInstall}}" hint-placeholder-val="{{ false }}">
+<button aria-label="Close" onClick="{{closeSheet}}" style="position: absolute; inset: 0; z-index: 12; border: none; padding: 0; background: {{T.scrim}}; cursor: default"></button>
+<section role="dialog" aria-label="Add RHEMA to your home screen" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 13; background: {{T.surf}}; color: {{T.ink}}; border-top: 1px solid {{T.line}}; border-radius: 20px 20px 0 0; box-shadow: {{T.shadow}}; padding: 10px 20px calc(var(--rh-bot, 18px) + 16px); display: flex; flex-direction: column; gap: 16px">
+<span aria-hidden="true" style="width: 36px; height: 4px; border-radius: 2px; background: {{T.line}}; align-self: center"></span>
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Add RHEMA to your home screen</h2>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 15px"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; background: {{T.surf2}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0">1</span><span style="flex-grow: 1; min-width: 0; line-height: 1.4">Tap Share<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align: -3px; margin-left: 2px"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="m16 6-4-4-4 4"></path><path d="M12 2v13"></path></svg> in Safari’s toolbar</span></div>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 15px"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; background: {{T.surf2}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0">2</span><span style="flex-grow: 1; min-width: 0; line-height: 1.4">Choose Add to Home Screen<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align: -3px; margin-left: 2px"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M8 12h8"></path><path d="M12 8v8"></path></svg></span></div>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 15px"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; background: {{T.surf2}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0">3</span><span style="flex-grow: 1; min-width: 0; line-height: 1.4">Tap Add</span></div>
+<button onClick="{{closeSheet}}" style="height: 48px; border-radius: 12px; border: none; background: {{T.inv}}; color: {{T.invInk}}; font-size: 15px; font-weight: 700">Got it</button>
+</section>
+</sc-if>
+
 <!-- Audio settings popover -->
 <sc-if value="{{sApSet}}" hint-placeholder-val="{{ false }}">
 <button aria-label="Close audio settings" onClick="{{closeSheet}}" style="position: absolute; inset: 0; z-index: 12; border: none; padding: 0; background: {{T.scrim}}; cursor: default"></button>
@@ -1653,6 +1667,7 @@ class Component extends DCLogic {
     this.load('KJV');
     { const S = this.svc(); if (S && S.nav) S.nav.attach(() => this.backStep()); }
     { const S = this.svc(); if (S && S.auth) { this.authOff = S.auth.subscribe((a) => this.applyAuth(a)); S.auth.start().catch(() => {}); } }
+    { const S = this.svc(); if (S && S.install) this.instOff = S.install.subscribe((st) => this.setState({ inst: st })); }
     this.spT = setTimeout(() => this.setState({ splashDone: true }), 1100);
     this.spT2 = setTimeout(() => this.setState({ splashTimeout: true }), 6000);
     setTimeout(() => this.load(this.state.tr), 0);
@@ -1676,7 +1691,7 @@ class Component extends DCLogic {
       if (Object.keys(up).length) this.setState(up);
     }, 1000);
   }
-  componentWillUnmount() { { const S = this.svc(); if (S && S.nav) S.nav.detach(); } if (this.authOff) this.authOff(); if (this.flushSave) { this.flushSave(); try { window.removeEventListener('pagehide', this.flushSave); document.removeEventListener('visibilitychange', this.flushOnHide); } catch (e) {} } clearTimeout(this.spT); clearTimeout(this.spT2); clearInterval(this.nt); try { document.removeEventListener('visibilitychange', this.visf); window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.fsStop(true); clearInterval(this.rot); clearInterval(this.tick); clearTimeout(this.tt); clearTimeout(this.rt); clearTimeout(this.ft); }
+  componentWillUnmount() { { const S = this.svc(); if (S && S.nav) S.nav.detach(); } if (this.authOff) this.authOff(); if (this.instOff) this.instOff(); if (this.flushSave) { this.flushSave(); try { window.removeEventListener('pagehide', this.flushSave); document.removeEventListener('visibilitychange', this.flushOnHide); } catch (e) {} } clearTimeout(this.spT); clearTimeout(this.spT2); clearInterval(this.nt); try { document.removeEventListener('visibilitychange', this.visf); window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.fsStop(true); clearInterval(this.rot); clearInterval(this.tick); clearTimeout(this.tt); clearTimeout(this.rt); clearTimeout(this.ft); }
   placeMenu() {
     const s = this.state, scr = this.screenEl || this.screenRef.current || document.querySelector('[data-screen]'), rd = this.readEl || this.readRef.current || document.querySelector('[data-reader]');
     if (!s.sel || !scr || !rd) { if (s.menu) this.setState({ menu: null }); return; }
@@ -1736,6 +1751,14 @@ class Component extends DCLogic {
   // Real accounts (services.auth). Mirrors the server account into the same
   // `acct` state the screens already use; the photo stays on this device.
   auth() { const S = this.svc(); return S && S.auth ? S.auth : null; }
+  // Install RHEMA: the browser's own dialog where there is one (Android, computers),
+  // otherwise the Add to Home Screen steps (iPhone and iPad).
+  installApp() {
+    const S = this.svc(), I = S && S.install, st = this.state.inst || {};
+    if (!I) return;
+    if (st.iosManual || !st.canPrompt) return this.setState({ sheet: 'install' });
+    I.promptInstall().then((out) => { if (out === 'accepted') this.say('RHEMA is being added to your home screen.'); }).catch(() => {});
+  }
   applyAuth(a) {
     if (!a || !a.connected) return;
     const A = this.state.acct || { status: 'guest', name: '' };
@@ -2129,7 +2152,7 @@ class Component extends DCLogic {
     const perm = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
     const rowStyle = (danger) => 'width: 100%; min-height: 56px; border: none; border-bottom: 1px solid ' + T.line + '; background: transparent; color: ' + (danger ? T.danger : T.ink) + '; padding: 10px 14px; display: flex; align-items: center; gap: 12px';
     const mk = (ic, label, meta, open, danger, chev) => ({ label, meta: meta || '', hasMeta: !!meta, open, style: rowStyle(danger), chev: chev !== false,
-      icBook: ic === 'book', icTheme: ic === 'theme', icBell: ic === 'bell', icAudio: ic === 'audio', icRabbi: ic === 'rabbi', icUser: ic === 'user', icShield: ic === 'shield', icHelp: ic === 'help', icInfo: ic === 'info', icOut: ic === 'out' });
+      icBook: ic === 'book', icTheme: ic === 'theme', icBell: ic === 'bell', icAudio: ic === 'audio', icRabbi: ic === 'rabbi', icUser: ic === 'user', icShield: ic === 'shield', icHelp: ic === 'help', icInfo: ic === 'info', icOut: ic === 'out', icInstall: ic === 'install' });
     const themeLabel = { light: 'Light', dark: 'Dark', system: 'System default' }[s.set.theme] || 'Light';
     const pGroups = [
       { title: 'Reading preferences', rows: [
@@ -2138,6 +2161,7 @@ class Component extends DCLogic {
         mk('bell', 'Notifications', (() => { const on = ['prayer', 'plans', 'devo', 'streak', 'prayerDone'].filter((k) => N[k]).length; return perm !== 'granted' ? 'Not allowed yet' : on ? on + ' on' : 'Off'; })(), () => this.pOpen('notifications')),
         mk('audio', 'Audio', (AU.speed || 1) + '× · ' + ({ stop: 'stops after each chapter', next: 'continuous', repeat: 'repeats chapter' }[AU.after || 'stop']), () => this.pOpen('audio')) ] },
       { title: 'Rabbi', rows: [ mk('rabbi', 'Rabbi settings', { brief: 'Brief', balanced: 'Balanced', detailed: 'Detailed' }[RP.length] + ' answers' + (RP.refs ? ' · with references' : ''), () => this.pOpen('rabbi')) ] },
+      ...(s.inst && !s.inst.installed && (s.inst.canPrompt || s.inst.iosManual) ? [{ title: 'App', rows: [ mk('install', 'Install RHEMA', 'Home screen icon · reads offline', () => this.installApp()) ] }] : []),
       { title: 'Account and support', rows: [
         mk('user', 'Account and security', signed ? A.email : 'Guest on this device', () => this.pOpen('account')),
         mk('shield', 'Privacy', 'Your data on this device', () => this.pOpen('privacy')),
@@ -2984,7 +3008,7 @@ class Component extends DCLogic {
       // library
       ...this.libraryVals(T),
       // sheets
-      sNav: s.sheet === 'nav', sTr: s.sheet === 'tr', sSearch: s.sheet === 'search', sSettings: s.sheet === 'settings', sNote: s.sheet === 'note', sShare: s.sheet === 'share',
+      sNav: s.sheet === 'nav', sInstall: s.sheet === 'install', sTr: s.sheet === 'tr', sSearch: s.sheet === 'search', sSettings: s.sheet === 'settings', sNote: s.sheet === 'note', sShare: s.sheet === 'share',
       navTitle: stage === 'books' ? 'Books' : stage === 'chapters' ? NAMES[s.navBk] : NAMES[s.navBk] + ' ' + s.navCh,
       navBack: () => this.setState({ navStage: stage === 'verses' ? 'chapters' : 'books' }), navBackVis: stage === 'books' ? 'hidden' : 'visible',
       steps, stBooks: stage === 'books', stNums: stage !== 'books', testaments, nums,
