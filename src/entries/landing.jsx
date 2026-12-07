@@ -7,7 +7,7 @@ import React from 'react';
 import { mount } from './mount.js';
 import Landing from '../generated/Landing.jsx';
 
-const APP_URL = import.meta.env.VITE_APP_URL || '/app.html';
+const APP_URL = import.meta.env.VITE_APP_URL || '/app';
 
 // The page colour behind the content (seen when scrolling past the ends).
 document.documentElement.style.background = '#FAFAFB';

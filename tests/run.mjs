@@ -253,6 +253,27 @@ try {
     }
   }
 
+  // 6d. One site: the landing page at "/", the app at "/app", offline support
+  // only for the app (scope "/app"), never for the landing page.
+  {
+    const { ctx, page, errors } = await open('android', '/');
+    check('site: "/" is the landing page', /Scripture, prayer and study/.test(await page.title()) && (await page.locator('[data-screen]').count()) === 0);
+    const hrefs = await page.locator('a', { hasText: 'Open RHEMA' }).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    check('site: every "Open RHEMA" button goes to /app', hrefs.length >= 2 && hrefs.every((h) => h === '/app'), hrefs.join(', '));
+    check('site: the landing page has a Back to top button', (await page.locator('a[href="#top"]', { hasText: 'Back to top' }).count()) === 1);
+    check('site: the landing page registers no service worker', (await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)) === 0);
+    await page.locator('a', { hasText: 'Open RHEMA' }).first().click();
+    await page.waitForSelector('[data-screen]', { timeout: 15000 }).catch(() => {});
+    check('site: "Open RHEMA" opens the app at /app', new URL(page.url()).pathname === '/app' && (await page.locator('[data-screen]').count()) === 1);
+    await page.waitForFunction(() => document.documentElement.dataset.sw === 'ready', null, { timeout: 15000 }).catch(() => {});
+    const scopes = await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).map((r) => new URL(r.scope).pathname));
+    check('site: offline support covers only the app (/app)', scopes.length === 1 && scopes[0] === '/app', scopes.join(', '));
+    const man = await page.evaluate(async () => (await fetch('/manifest.webmanifest')).json());
+    check('site: the installed app opens at /app', man.scope === '/app' && man.start_url.startsWith('/app'));
+    check('site: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   // 7. Backend: with .env.local the app must reach Supabase (read-only health
   // check); without it the app must still run on its simulated data.
   {

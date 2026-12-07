@@ -5,7 +5,8 @@
 //   - the fonts
 //   - each Bible translation once it has been opened (offline reading)
 // What it never touches: anything sent to Supabase (accounts, sync, admin).
-// Only the RHEMA app registers it; the admin site and the website do not.
+// Only the RHEMA app registers it, for /app and /app.html (scope "/app"):
+// the landing page at "/" and the admin are never handled.
 //
 // The build replaces __RHEMA_BUILD__ and __RHEMA_PRECACHE__ (see vite.config.js),
 // so every release is a new version: it takes over on the next launch and
@@ -62,10 +63,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return; // Supabase and anything else: straight to the network
 
   // Opening the app: the newest page when online, the stored one when offline.
-  // (On the app site "/" is the app; it is stored under its own address.)
   if (req.mode === 'navigate') {
-    // The app's addresses: / (its own site), /app.html, and the /app rewrite.
-    if (url.pathname !== '/' && url.pathname !== APP_PAGE && url.pathname !== '/app' && url.pathname !== '/app/') return;
+    // The app's addresses: /app (Vercel rewrite) and /app.html.
+    if (url.pathname !== APP_PAGE && url.pathname !== '/app' && url.pathname !== '/app/') return;
     event.respondWith((async () => {
       try {
         return await put(SHELL, url.pathname, await fetch(req));

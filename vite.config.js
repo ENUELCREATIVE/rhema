@@ -16,14 +16,16 @@ const __dirname = import.meta.dirname;
 //   RHEMA_SITE=site   the public website (landing page)
 //   RHEMA_SITE=app    the RHEMA app
 //   RHEMA_SITE=admin  the admin dashboard
-//   not set           everything: local development and the tests
-// On Vercel the default is "app", so the existing project keeps working.
+//   not set           everything: the one Vercel project (rhema-app.online),
+//                     local development and the tests. The website is "/",
+//                     the app "/app" and the admin admin.rhema-app.online
+//                     (see vercel.json).
 const SITES = {
   site: 'index.html',
   app: 'app.html',
   admin: 'admin.html',
 };
-const SITE = process.env.RHEMA_SITE || (process.env.VERCEL ? 'app' : 'all');
+const SITE = process.env.RHEMA_SITE || 'all';
 if (SITE !== 'all' && !SITES[SITE]) {
   throw new Error(`RHEMA_SITE must be one of: ${Object.keys(SITES).join(', ')} (got "${SITE}")`);
 }
@@ -83,14 +85,20 @@ function installableApp() {
   };
 }
 
-// Where the website's "Open RHEMA" buttons go. The website is its own Vercel
-// project, so it links to the app's own address (app.rhema-app.online);
-// VITE_APP_URL overrides it. Builds that include the app link to /app.html.
-const APP_URL = process.env.VITE_APP_URL || (SITE === 'site' ? 'https://app.rhema-app.online/' : '/app.html');
+// Where the website's "Open RHEMA" buttons go: the app at /app on the same
+// site. VITE_APP_URL overrides it (a website-only build links to the domain).
+const APP_URL = process.env.VITE_APP_URL || (SITE === 'site' ? 'https://rhema-app.online/app' : '/app');
+
+// /app opens the app, here as on Vercel (vercel.json), for "npm run dev" and
+// "vite preview" (the tests).
+function appAddress() {
+  const rewrite = (req, res, next) => { if (/^\/app\/?(\?|$)/.test(req.url)) req.url = req.url.replace(/^\/app\/?/, '/app.html'); next(); };
+  return { name: 'rhema-app-address', configureServer: (s) => { s.middlewares.use(rewrite); }, configurePreviewServer: (s) => { s.middlewares.use(rewrite); } };
+}
 
 export default defineConfig(({ mode }) => ({
   define: { 'import.meta.env.VITE_APP_URL': JSON.stringify(APP_URL) },
-  plugins: [react(), servePageAtRoot(), installableApp(), ...(mode === 'phone' ? [basicSsl()] : [])],
+  plugins: [react(), appAddress(), servePageAtRoot(), installableApp(), ...(mode === 'phone' ? [basicSsl()] : [])],
   server: mode === 'phone' ? { host: '0.0.0.0', port: 5173, strictPort: true } : undefined,
   build: {
     chunkSizeWarningLimit: 1500,

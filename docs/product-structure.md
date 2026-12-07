@@ -8,10 +8,10 @@ security) and replaces its single-site hosting assumption.
 
 | Topic | Decision |
 | --- | --- |
-| Experiences | Three separate sites: **website** (landing page), **app** (installable PWA), **admin** (private dashboard) |
+| Experiences | **One site** (7 December 2026, replaces three separate sites): landing page, app (installable PWA) and admin (private dashboard) |
 | Code | One repository. A build setting (`RHEMA_SITE`) builds one site at a time; `design/` stays the source of truth for every screen |
-| Hosting | One Vercel project per site, all connected to the same GitHub repository (7 December 2026: the old `rhema` and `rhema-admin` projects are replaced by three new ones) |
-| Addresses | Domain **rhema-app.online** (bought): `rhema-app.online` website, `app.rhema-app.online` app, `admin.rhema-app.online` admin |
+| Hosting | **One Vercel project** (`rhema`) connected to the GitHub repository; the old `rhema-admin` project is deleted once the domain works |
+| Addresses | Domain **rhema-app.online**: `rhema-app.online` landing page, `rhema-app.online/app` app, `admin.rhema-app.online` admin (all one project) |
 | Backend | One Supabase backend shared by all three sites; permissions enforced in the database. A clean production Supabase project (Ireland) is still recommended before the public launch |
 | Sign-up | Standard sign-up with an emailed one-time code (approved separately); guests stay independent |
 
@@ -68,15 +68,21 @@ project keeps working unchanged.
 9. Content management (Phase 3), analytics (Phase 4), settings.
 10. Pre-launch checklist, public launch.
 
-## Vercel projects (one per site)
+## One site (7 December 2026)
 
-| Project | `RHEMA_SITE` | Domain | Other settings |
-| --- | --- | --- | --- |
-| Website | `site` | `rhema-app.online` (and `www.`) | none needed (links to `https://app.rhema-app.online`) |
-| App | `app` | `app.rhema-app.online` | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` |
-| Admin | `admin` | `admin.rhema-app.online` | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` |
+| Address | Shows | How |
+| --- | --- | --- |
+| `rhema-app.online` (and `www.`) | landing page | `index.html` |
+| `rhema-app.online/app` | the app | rewrite to `app.html` (vercel.json) |
+| `admin.rhema-app.online` | the admin | redirect to `/admin.html` on that address (vercel.json) |
 
-All three: framework Vite, build `npm run build`, output `dist`, Node 24.
-Supabase (Authentication → URL Configuration): Site URL
-`https://app.rhema-app.online`; redirect URLs `https://app.rhema-app.online/**`
-and `https://admin.rhema-app.online/**`.
+- `RHEMA_SITE` is not set on Vercel: everything is built. The single-site
+  values (`site`, `app`, `admin`) still work but are no longer used.
+- The app's offline support and home-screen install cover `/app` only
+  (service worker scope and manifest), never the landing page.
+- The admin keeps its own sign-in storage because it has its own address
+  (`admin.`); search engines are told not to list it.
+- Vercel settings: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`.
+  Supabase (Authentication → URL Configuration): Site URL
+  `https://rhema-app.online/app`; redirect URLs `https://rhema-app.online/**`
+  and `https://admin.rhema-app.online/**`.

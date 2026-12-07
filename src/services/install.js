@@ -53,7 +53,7 @@ export function createInstall({ platform, register = import.meta.env.PROD } = {}
   window.addEventListener('appinstalled', () => { offer = null; set({ canPrompt: false, installed: true }); });
 
   if (register && 'serviceWorker' in navigator) {
-    const start = () => navigator.serviceWorker.register('/sw.js', { scope: '/' })
+    const start = () => navigator.serviceWorker.register('/sw.js', { scope: '/app' })
       .then(() => navigator.serviceWorker.ready)
       .then(keepWhatLoaded)
       .then(() => { document.documentElement.dataset.sw = 'ready'; set({ offlineReady: true }); })
