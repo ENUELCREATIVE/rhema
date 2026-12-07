@@ -140,6 +140,41 @@ export function createAdmin(client) {
       return { ok: true, users: data || [] };
     },
 
+    // ---- Content (Owner, Admin or Editor + two-step sign-in) ----
+    // Everything, drafts included: [{ kind, id, data, published, position }].
+    async contentList() {
+      if (state.stage !== 'ready') return { ok: false, message: 'Sign in first.' };
+      const { data, error } = await api.rpc('admin_content_list');
+      if (error) return { ok: false, message: String(error.message || '').includes('mfa_required') ? 'Your two-step sign-in expired. Sign in again.' : explain(error) };
+      return { ok: true, items: Array.isArray(data) ? data : [] };
+    },
+
+    // Publishes a set of changes: `save` items are created or updated, `remove`
+    // items ({ kind, id }) deleted. Stops at the first failure and says which.
+    async contentPublish({ save = [], remove = [] } = {}) {
+      if (state.stage !== 'ready') return { ok: false, message: 'Sign in first.' };
+      let done = 0;
+      for (const it of save) {
+        const { error } = await api.rpc('admin_content_save', { p_kind: it.kind, p_id: it.id, p_data: it.data, p_published: it.published !== false, p_position: it.position ?? null });
+        if (error) return { ok: false, done, message: explain(error) };
+        done++;
+      }
+      for (const it of remove) {
+        const { error } = await api.rpc('admin_content_delete', { p_kind: it.kind, p_id: it.id });
+        if (error) return { ok: false, done, message: explain(error) };
+        done++;
+      }
+      return { ok: true, done };
+    },
+
+    // ---- Activity log (Owner or Admin + two-step sign-in), newest first ----
+    async auditLog(limit = 200) {
+      if (state.stage !== 'ready') return { ok: false, message: 'Sign in first.' };
+      const { data, error } = await api.rpc('admin_audit_log', { p_limit: limit });
+      if (error) return { ok: false, message: explain(error) };
+      return { ok: true, entries: data || [] };
+    },
+
     async setUserStatus(userId, status, reason) {
       if (state.stage !== 'ready') return { ok: false, message: 'Sign in first.' };
       if (!String(reason || '').trim()) return { ok: false, message: 'Give a reason; it is kept in the audit log.' };

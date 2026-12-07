@@ -119,7 +119,7 @@ button:active{transform:scale(.97)}
 <span style="font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: rgba(255,255,255,0.12); color: #F4F5F7">{{tr}}</span>
 </div>
 <blockquote style="position: relative; margin: 6px 0 0; font-family: Newsreader, Georgia, serif; font-size: 27px; line-height: 1.32; font-weight: 400; letter-spacing: -0.005em; color: #FAFAFB">“{{votdText}}”</blockquote>
-<span style="position: relative; font-size: 14px; font-weight: 700; color: #C8CDD5">Psalm 119:105</span>
+<span style="position: relative; font-size: 14px; font-weight: 700; color: #C8CDD5">{{votdRef}}</span>
 <div style="position: relative; display: flex; align-items: center; gap: 8px; margin-top: 2px">
 <button onClick="{{goVotd}}" style="flex-grow: 1; height: 46px; padding: 0 16px; border: none; border-radius: 14px; background: #F4F5F7; color: #20232B; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">Read passage
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
@@ -1883,6 +1883,7 @@ class Component extends DCLogic {
     { const S = this.svc(); if (S && S.nav) S.nav.attach(() => this.backStep()); }
     { const S = this.svc(); if (S && S.auth) { this.authOff = S.auth.subscribe((a) => this.applyAuth(a)); S.auth.start().catch(() => {}); } }
     { const S = this.svc(); if (S && S.install) this.instOff = S.install.subscribe((st) => this.setState({ inst: st })); }
+    { const S = this.svc(); if (S && S.content) this.contentOff = S.content.subscribe((items) => { try { this.applyContent(items); } catch (e) {} this.forceUpdate(); }); }
     this.spT = setTimeout(() => this.setState({ splashDone: true }), 1100);
     this.spT2 = setTimeout(() => this.setState({ splashTimeout: true }), 6000);
     setTimeout(() => this.load(this.state.tr), 0);
@@ -1906,7 +1907,7 @@ class Component extends DCLogic {
       if (Object.keys(up).length) this.setState(up);
     }, 1000);
   }
-  componentWillUnmount() { try { if (this.tAudio) this.tAudio.pause(); } catch (e) {} { const S = this.svc(); if (S && S.nav) S.nav.detach(); } if (this.authOff) this.authOff(); if (this.instOff) this.instOff(); if (this.flushSave) { this.flushSave(); try { window.removeEventListener('pagehide', this.flushSave); document.removeEventListener('visibilitychange', this.flushOnHide); } catch (e) {} } clearTimeout(this.spT); clearTimeout(this.spT2); clearInterval(this.nt); try { document.removeEventListener('visibilitychange', this.visf); window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.fsStop(true); clearInterval(this.rot); clearInterval(this.tick); clearTimeout(this.tt); clearTimeout(this.rt); clearTimeout(this.ft); }
+  componentWillUnmount() { try { if (this.tAudio) this.tAudio.pause(); } catch (e) {} { const S = this.svc(); if (S && S.nav) S.nav.detach(); } if (this.authOff) this.authOff(); if (this.instOff) this.instOff(); if (this.contentOff) this.contentOff(); if (this.flushSave) { this.flushSave(); try { window.removeEventListener('pagehide', this.flushSave); document.removeEventListener('visibilitychange', this.flushOnHide); } catch (e) {} } clearTimeout(this.spT); clearTimeout(this.spT2); clearInterval(this.nt); try { document.removeEventListener('visibilitychange', this.visf); window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.fsStop(true); clearInterval(this.rot); clearInterval(this.tick); clearTimeout(this.tt); clearTimeout(this.rt); clearTimeout(this.ft); }
   placeMenu() {
     const s = this.state, scr = this.screenEl || this.screenRef.current || document.querySelector('[data-screen]'), rd = this.readEl || this.readRef.current || document.querySelector('[data-reader]');
     if (!s.sel || !scr || !rd) { if (s.menu) this.setState({ menu: null }); return; }
@@ -2225,7 +2226,7 @@ class Component extends DCLogic {
       catTiles, featuredTitle: f1.title, featuredMeta: f1.days.length + ' days · ' + fi.status, featuredOpen: () => this.dOpen('plans', f1.id),
       recent: [
         { kind: 'Reading plan', title: PLANS[2].title, open: () => this.dOpen('plans', PLANS[2].id) },
-        { kind: 'Devotional', title: DEVOS[2].title, open: () => this.dOpen('dev', DEVOS[2].id) },
+        { kind: 'Devotional', title: DEVOS[Math.min(2, DEVOS.length - 1)].title, open: () => this.dOpen('dev', DEVOS[Math.min(2, DEVOS.length - 1)].id) },
         { kind: 'Scripture Collection', title: 'Purpose', open: () => this.dOpen('coll', 'purpose') }
       ],
       pDev: dv.page === 'dev' && !dItem, dDev: !!dItem,
@@ -2406,6 +2407,33 @@ class Component extends DCLogic {
       pkCreate: () => this.setState({ sheet: 'colledit', ce: { mode: 'new', name: '', desc: '', pendingAdd: s.pkItem } }),
       lq: s.lq || '', typeLq: (e) => this.setState({ lq: e.target.value }), lqEmpty: !q, lqRows, lqNone: !!q && lqRows.length === 0
     };
+  }
+  // Verse of the Day: today's verse from the Admin, else Psalm 119:105.
+  votdRef() { const v = (this.contentVotd || {})[this.dayKey()]; return Array.isArray(v) && v.length === 3 && NAMES[v[0]] && v.every((x) => Number.isInteger(x) && x >= 0) ? v : [18, 119, 105]; }
+  votdLabel() { const [b, c, v] = this.votdRef(); return (b === 18 ? 'Psalm' : NAMES[b]) + ' ' + c + ':' + v; }
+  // Content published from the Admin (services.content) replaces the built-in
+  // lists in place. A list that would come back empty or broken keeps what it had.
+  applyContent(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    const by = (k) => items.filter((x) => x && x.kind === k && typeof x.id === 'string' && x.data && typeof x.data === 'object');
+    const ok = (r, n) => Array.isArray(r) && r.length === n && r.every((x) => Number.isInteger(x) && x >= 0) && !!NAMES[r[0]];
+    const paras = (b) => (Array.isArray(b) ? b.map(String) : String(b || '').split(/\n\s*\n/)).map((x) => x.trim()).filter(Boolean);
+    const swap = (arr, next) => { if (next.length) arr.splice(0, arr.length, ...next); };
+    const posts = by('post').filter((p) => String(p.data.title || '').trim());
+    swap(DEVOS, posts.filter((p) => (p.data.cat || 'Devotionals') === 'Devotionals' && ok(p.data.ref, 3)).map((p) => { const body = paras(p.data.body);
+      return { id: p.id, title: p.data.title, series: p.data.series || 'Daily reflection', mins: p.data.mins || Math.max(1, Math.round(body.join(' ').split(/\s+/).length / 200)), ref: p.data.ref, body: body.length ? body : [''] }; }));
+    TEACH.splice(0, TEACH.length, ...posts.filter((p) => p.data.cat === 'Teachings').map((p) => { const t = p.data.type || 'article';
+      return { id: p.id, title: p.data.title, kind: p.data.kind || 'Teaching', speaker: p.data.speaker || '', mins: t === 'audio' ? p.data.mins || 0 : 0,
+        audio: t === 'audio' ? p.data.audio || '' : '', video: t === 'video' ? p.data.video || '' : '', cover: p.data.cover || '',
+        refs: ok(p.data.ref, 3) ? [p.data.ref] : [], desc: paras(p.data.body).join('\n\n') }; }).filter((t) => t.video || t.audio || t.desc || t.refs.length));
+    swap(PLANS, by('plan').filter((p) => p.data.title && Array.isArray(p.data.days) && p.data.days.length && p.data.days.every((d) => ok(d, 2)))
+      .map((p) => ({ id: p.id, title: p.data.title, desc: p.data.desc || '', days: p.data.days, ...(p.data.season ? { season: p.data.season } : {}) })));
+    swap(COLLS, by('collection').filter((c) => c.data.name && Array.isArray(c.data.v) && c.data.v.length && c.data.v.every((x) => ok(x, 3)))
+      .map((c) => ({ id: c.id, name: c.data.name, ic: c.data.ic || 'book', v: c.data.v, ...(c.data.group === 'season' && c.data.season ? { season: c.data.season } : {}) })));
+    const md = (x) => Array.isArray(x) && x.length === 2 && x[0] >= 1 && x[0] <= 12 && x[1] >= 1 && x[1] <= 31;
+    swap(SEASONS, by('season').filter((x) => x.data.name && md(x.data.from) && md(x.data.to) && PLANS.some((p) => p.id === x.data.plan) && COLLS.some((c) => c.id === x.data.coll))
+      .map((x) => ({ id: x.id, name: x.data.name, kicker: x.data.kicker || x.data.name, line: x.data.line || '', from: x.data.from, to: x.data.to, plan: x.data.plan, coll: x.data.coll, ic: x.data.ic || 'star' })));
+    this.contentVotd = Object.fromEntries(by('votd').filter((x) => ok(x.data.ref, 3)).map((x) => [x.id, x.data.ref]));
   }
   dayKey(t) { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   markRead(bk, ch) {
@@ -2641,7 +2669,7 @@ class Component extends DCLogic {
     const softCard = { bg: T.surf2, kicker: T.sub, ink: T.ink, sub: T.sub, btnBg: T.inv, btnInk: T.invInk };
     const featured = [
       { ...strongCard, kind: 'Reading plan', title: PLANS[0].title, line: PLANS[0].days.length + ' days · ' + PLANS[0].desc, cta: 'View plan', go: () => this.dOpen('plans', PLANS[0].id) },
-      { ...softCard, kind: 'Devotional series', title: DEVOS[2].title, line: DEVOS[2].body[0], cta: 'Read now', go: () => this.dOpen('dev', DEVOS[2].id) },
+      { ...softCard, kind: 'Devotional series', title: DEVOS[Math.min(2, DEVOS.length - 1)].title, line: DEVOS[Math.min(2, DEVOS.length - 1)].body[0], cta: 'Read now', go: () => this.dOpen('dev', DEVOS[Math.min(2, DEVOS.length - 1)].id) },
       { ...strongCard, kind: 'Reading plan', title: PLANS[1].title, line: PLANS[1].days.length + ' days · ' + PLANS[1].desc, cta: 'View plan', go: () => this.dOpen('plans', PLANS[1].id) }
     ].map((f) => ({ ...f, bg: f.bg === T.strong ? this.art('f' + f.title) : f.bg, line: f.line.length > 96 ? f.line.slice(0, 94).replace(/\s+\S*$/, '') + '…' : f.line }));
     const dots = [0, 1, 2].map((i) => ({ aria: 'Show featured item ' + (i + 1), pick: () => this.setState({ slide: i }),
@@ -2683,12 +2711,13 @@ class Component extends DCLogic {
       streak: cur, streakAria: cur + '-day reading streak',
       litToday: (rd[this.dayKey()] || []).length > 0, coldToday: !(rd[this.dayKey()] || []).length,
       week, featured, dots, shortcuts,
-      votdText: this.vtext(18, 119, 105) || 'Thy word is a lamp unto my feet, and a light unto my path.',
+      ...(() => { const VD = this.votdRef(), dflt = VD.join('.') === '18.119.105' ? 'Thy word is a lamp unto my feet, and a light unto my path.' : '';
+        return { votdText: this.vtext(...VD) || dflt, votdRef: this.votdLabel() }; })(),
       votdBg: 'radial-gradient(circle at 85% 0%, rgba(232,233,236,0.22) 0%, transparent 45%), radial-gradient(circle at 0% 100%, rgba(140,170,212,0.28) 0%, transparent 55%), repeating-linear-gradient(135deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 12px), linear-gradient(160deg, #2B2F38 0%, #20232B 60%, #181A20 100%)',
-      ...(() => { const K = '18.119.105', on = !!(s.bm || {})[K];
+      ...(() => { const VD = this.votdRef(), VL = this.votdLabel(), K = VD.join('.'), on = !!(s.bm || {})[K];
         return { votdSavedStr: on ? 'true' : 'false', votdSaveLabel: on ? 'Saved to Bookmarks' : 'Save to Bookmarks', votdSaveBg: on ? '#F4F5F7' : 'rgba(255,255,255,0.08)', votdSaveInk: on ? '#20232B' : '#F4F5F7', votdSaveFill: on ? 'currentColor' : 'none',
-          votdSave: () => { const bm = { ...(this.state.bm || {}) }; if (bm[K]) delete bm[K]; else bm[K] = Date.now(); this.setState({ bm }); this.say(bm[K] ? 'Saved Psalm 119:105 to Bookmarks' : 'Bookmark removed'); },
-          votdShare: () => this.setState({ sheet: 'share', shareT: this.vtext(18, 119, 105) || 'Thy word is a lamp unto my feet, and a light unto my path.', shareR: 'Psalm 119:105 · ' + s.tr }) }; })(),
+          votdSave: () => { const bm = { ...(this.state.bm || {}) }; if (bm[K]) delete bm[K]; else bm[K] = Date.now(); this.setState({ bm }); this.say(bm[K] ? 'Saved ' + VL + ' to Bookmarks' : 'Bookmark removed'); },
+          votdShare: () => this.setState({ sheet: 'share', shareT: this.vtext(...VD) || (K === '18.119.105' ? 'Thy word is a lamp unto my feet, and a light unto my path.' : ''), shareR: VL + ' · ' + s.tr }) }; })(),
       contHeading: last ? 'Continue where you left off' : 'Start reading',
       contRef: NAMES[last ? last.bk : 42] + ' ' + lch, contMeta: s.tr + (lv ? ' · v. ' + lv + ' of ' + total : last ? ' · ' + total + ' verses' : ' · the Gospel of John'),
       contPct: lv && total ? Math.round(lv / total * 100) + '%' : '0%',
@@ -3251,7 +3280,7 @@ class Component extends DCLogic {
       swipeStart: (e) => { this.held = true; this.x0 = e.clientX; },
       swipeEnd: (e) => { this.held = false; const dx = e.clientX - (this.x0 ?? e.clientX); if (Math.abs(dx) > 40) this.setState({ slide: (s.slide + (dx < 0 ? 1 : 2)) % 3 }); },
       goBible: () => this.go('Bible'), goLibrary: () => this.go('Library'), goDiscover: () => this.go('Discover'), goHome: () => this.go('Home'),
-      goVotd: () => this.goTo(18, 119, 105), goContinue: () => this.goTo(42, 3, 16),
+      goVotd: () => this.goTo(...this.votdRef()), goContinue: () => this.goTo(42, 3, 16),
       soonDevotional: soon('Devotional reader'), soonPlans: soon('Reading Plans'), soonTeaching: soon('Teaching player'), soonHistory: soon('Conversation history'),
       playing: s.playing, paused: !s.playing, playLabel: s.playing ? 'Pause' : 'Continue playback',
       togglePlay: () => this.setState({ playing: !s.playing }),

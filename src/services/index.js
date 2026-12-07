@@ -4,7 +4,7 @@
 // prop, and the design keeps its simulated behaviour.
 //
 // Provides: backend status, accounts (auth), back navigation,
-// notifications, platform info and installation (offline app). Later phases add sync, events,
+// notifications, platform info, installation (offline app) and content published from the Admin. Later phases add sync, events,
 // content and Rabbi here, without changing how components receive it.
 import { supabase, backendStatus, checkConnection } from './supabase.js';
 import { createNav } from './nav.js';
@@ -12,6 +12,7 @@ import { notify } from './notify.js';
 import { createAuth } from './auth.js';
 import { detectPlatform } from './platform.js';
 import { createInstall } from './install.js';
+import { createContent } from './content.js';
 
 // Runs the read-only connection check once per page load and records the
 // result as <html data-backend="connected | unavailable | not-configured">,
@@ -37,5 +38,7 @@ export function createServices() {
     // null when Supabase isn't configured: the app then keeps its simulated accounts.
     auth: createAuth(supabase),
     notify,
+    // Content published from the Admin; the app keeps its built-in content until it arrives.
+    content: createContent(supabase),
   };
 }

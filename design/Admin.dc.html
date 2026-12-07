@@ -106,7 +106,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding: 0 4px">
 <sc-if value="{{isLive}}" hint-placeholder-val="{{ false }}">
 <div style="border-radius: 12px; border: 1px solid {{S.line}}; background: {{S.panel}}; padding: 12px; display: flex; flex-direction: column; gap: 6px; color: {{S.ink}}"><span style="font-size: 12px; color: {{S.sub}}">Signed in as</span><span style="font-size: 13px; font-weight: 700; overflow-wrap: anywhere">{{gAccount}}</span><span style="font-size: 12px; color: {{S.sub}}">{{roleLabel}} · {{dataStamp}}</span>
-<div style="display: flex; gap: 8px; margin-top: 4px"><button onClick="{{refresh}}" disabled="{{dataBusy}}" style="height: 40px; flex: 1 1 0; border-radius: 9px; border: 1px solid {{S.line}}; background: transparent; color: {{S.ink}}; font-size: 13px; font-weight: 700">Refresh</button><button onClick="{{gSignOut}}" style="height: 40px; flex: 1 1 0; border-radius: 9px; border: none; background: {{S.ink}}; color: {{S.panel}}; font-size: 13px; font-weight: 700">Sign out</button></div>
+<div style="display: flex; gap: 8px; margin-top: 4px"><button onClick="{{refresh}}" disabled="{{dataBusy}}" style="height: 40px; flex: 1 1 0; border-radius: 9px; border: 1px solid {{S.line}}; background: transparent; color: {{S.ink}}; font-size: 13px; font-weight: 700">Refresh</button><button onClick="{{gSignOut}}" style="height: 40px; flex: 1 1 0; border-radius: 9px; border: none; background: {{S.ink}}; color: {{S.bg}}; font-size: 13px; font-weight: 700">Sign out</button></div>
 </div>
 </sc-if>
 <sc-if value="{{isSample}}" hint-placeholder-val="{{ true }}">
@@ -275,7 +275,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 <!-- Posts -->
 <sc-if value="{{cPosts}}" hint-placeholder-val="{{ false }}">
-<p class="ad-in" style="margin: 0; font-size: 14px; line-height: 1.55; color: {{T.sub}}; max-width: 760px">Publish articles, audio teachings and videos under any category you create. A category appears in the app once it has a published post; until then readers don’t see it.</p>
+<p class="ad-in" style="margin: 0; font-size: 14px; line-height: 1.55; color: {{T.sub}}; max-width: 760px">{{postsIntro}}</p>
 <sc-if value="{{hasPostSel}}" hint-placeholder-val="{{ false }}">
 <section class="ad-in" aria-label="Post editor" style="{{card}}">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><h2 style="{{h2}}">{{pe.heading}}</h2><span style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700">{{pe.statusLabel}}<button role="switch" aria-checked="{{pe.onStr}}" aria-label="Published" onClick="{{pe.toggle}}" style="{{pe.sw}}"><span style="{{pe.knob}}"></span></button></span></div>
@@ -319,7 +319,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <section style="{{card}}">
 <h2 style="{{h2}}">Categories</h2>
 <div style="display: flex; flex-direction: column"><sc-for list="{{catRows}}" as="c" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid {{T.line}}"><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{c.name}}</span><span style="font-size: 12px; color: {{T.sub}}">{{c.meta}}</span></span><span style="{{c.chip}}">{{c.status}}</span><sc-if value="{{c.canDel}}" hint-placeholder-val="{{ false }}"><button onClick="{{c.del}}" aria-label="Remove category {{c.name}}" style="{{btnSecSm}}">Remove</button></sc-if></div></sc-for></div>
-<form onSubmit="{{addCat}}" style="display: flex; gap: 8px"><label style="flex-grow: 1; display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">New category name</span><input value="{{newCatVal}}" onChange="{{typeNewCat}}" maxlength="32" placeholder="New category, e.g. Sermon notes" style="{{inp}}; flex-grow: 1; min-width: 0"></label><button type="submit" style="{{btnSec}}">Add</button></form>
+<sc-if value="{{canAddCat}}" hint-placeholder-val="{{ true }}"><form onSubmit="{{addCat}}" style="display: flex; gap: 8px"><label style="flex-grow: 1; display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">New category name</span><input value="{{newCatVal}}" onChange="{{typeNewCat}}" maxlength="32" placeholder="New category, e.g. Sermon notes" style="{{inp}}; flex-grow: 1; min-width: 0"></label><button type="submit" style="{{btnSec}}">Add</button></form></sc-if>
 </section>
 </div>
 </sc-if>
@@ -956,7 +956,6 @@ function buildLive(data) {
 }
 // Screens with no backend yet: on the live dashboard they say what they need.
 const SOON = {
-  content: ['Content isn’t connected yet', 'Posts, topics, seasons, reading plans, the Verse of the Day schedule and artwork are still built into the app. Editing them here needs content tables and image storage.'],
   badges: ['Badges aren’t connected yet', 'The badge editor and badge statistics need the app to record reading and award badges on the server.'],
   bible: ['Bible versions aren’t connected yet', 'Switching translations on or off, the default translation and adding licensed translations need a translations table and file storage.'],
   audio: ['Audio Bible isn’t connected yet', 'Narration settings, uploads and listening figures need an audio table, file storage and listening records.'],
@@ -964,9 +963,65 @@ const SOON = {
   notifications: ['Notifications aren’t connected yet', 'Reminders and announcements need a push notification service.'],
   rabbi: ['Rabbi isn’t connected yet', 'Rabbi settings need the Rabbi answer service, which is still Coming soon in the app.'],
   settings: ['Settings aren’t connected yet', 'Feature switches, reading defaults and the team list need an app settings table. Team roles are still set in the database.'],
-  log: ['The activity log isn’t connected yet', 'Account status changes are already recorded in the database’s audit log. Showing them here needs a way to read that log.'],
   bin: ['The recycle bin isn’t connected yet', 'Deleting an account with 90 days to restore it needs a recycle bin table and a daily clean-up job.']
 };
+
+// ---------- live content: database rows <-> the Content screen ----------
+// Book numbers are 0-based, as in the app. References show as "John 3:16".
+const refTxt = (r) => Array.isArray(r) && r.length === 3 && BOOKNAMES[r[0]] ? BOOKNAMES[r[0]] + ' ' + r[1] + ':' + r[2] : '';
+const refArr = (t) => { const m = String(t || '').trim().match(/^(.+?)\s+(\d+):(\d+)$/); if (!m) return null; const b = BOOKNAMES.indexOf(m[1]); return b < 0 ? null : [b, +m[2], +m[3]]; };
+const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const md = (txt) => { const m = String(txt || '').match(/^\d{4}-(\d{2})-(\d{2})$/); return m ? [+m[1], +m[2]] : null; };
+// Seasons repeat every year: show this year's dates, or next year's once they have passed.
+function seasonDates(from, to) {
+  const now = new Date(), tk = ymd(now); let y = now.getFullYear();
+  const at = (yy, x) => ymd(new Date(yy, x[0] - 1, x[1]));
+  const wraps = from[0] * 100 + from[1] > to[0] * 100 + to[1];
+  if (at(y + (wraps ? 1 : 0), to) < tk) y++;
+  return [at(y, from), at(y + (wraps ? 1 : 0), to)];
+}
+function contentToAdmin(items) {
+  const by = (k) => items.filter((x) => x && x.kind === k && x.data);
+  return {
+    posts: by('post').map((x) => { const d = x.data;
+      return { id: x.id, cat: d.cat === 'Teachings' ? 'Teachings' : 'Devotionals', title: d.title || '', ref: refTxt(d.ref), body: Array.isArray(d.body) ? d.body.join('\n\n') : String(d.body || ''),
+        type: d.type || 'article', speaker: d.speaker || '', audio: d.audio || '', audioName: d.audio ? 'Audio file' : '', mins: d.mins || 0, video: d.video || '', on: !!x.published, _d: d }; }),
+    topics: by('collection').filter((x) => x.data.group !== 'season').map((x, i) => { const d = x.data;
+      return { id: x.id, name: d.name || '', ic: d.ic || 'book', tone: Number.isInteger(d.tone) ? d.tone % 4 : i % 4, featured: !!d.featured, refs: (d.v || []).map(refTxt).filter(Boolean), _d: d, _on: x.published }; }),
+    seasons: by('season').filter((x) => Array.isArray(x.data.from) && Array.isArray(x.data.to)).map((x) => { const d = x.data, [from, to] = seasonDates(d.from, d.to);
+      return { id: x.id, kicker: d.kicker || '', name: d.name || '', line: d.line || '', from, to, plan: d.plan || '', coll: d.coll || '', on: !!x.published, _d: d }; }),
+    plans: by('plan').map((x) => ({ id: x.id, title: x.data.title || '', days: (x.data.days || []).length, season: x.data.season || '', _d: x.data, _on: x.published })),
+    votd: Object.fromEntries(by('votd').map((x) => [x.id, refTxt(x.data.ref)]).filter(([, r]) => r))
+  };
+}
+function adminToContent(s) {
+  const out = [];
+  const paras = (b) => String(b || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
+  s.posts.filter((p) => (p.title || '').trim()).forEach((p, i) => { const d = p._d || {}, type = p.type || 'article', body = paras(p.body);
+    out.push({ kind: 'post', id: p.id, published: !!p.on, position: i, data: { ...d, cat: p.cat, type, title: p.title.trim(), ref: refArr(p.ref), body, speaker: p.speaker || '', video: type === 'video' ? p.video || '' : '',
+      audio: type === 'audio' && !/^blob:/.test(p.audio || '') ? p.audio || '' : '', mins: type === 'audio' ? p.mins || 0 : d.mins || Math.max(1, Math.round(body.join(' ').split(/\s+/).length / 200)) } }); });
+  s.topics.forEach((t, i) => out.push({ kind: 'collection', id: t.id, published: t._on !== false, position: i,
+    data: { ...(t._d || {}), name: (t.name || '').trim() || 'Untitled topic', ic: t.ic || 'book', tone: t.tone, featured: !!t.featured, v: t.refs.map(refArr).filter(Boolean), group: (t._d && t._d.group) || 'topic', season: '' } }));
+  s.seasons.forEach((x, i) => { const from = md(x.from), to = md(x.to); if (!from || !to) return;
+    out.push({ kind: 'season', id: x.id, published: !!x.on, position: i, data: { ...(x._d || {}), name: x.name, kicker: x.kicker, line: x.line, from, to, plan: x.plan, coll: x.coll } }); });
+  s.plans.forEach((p, i) => p._d && out.push({ kind: 'plan', id: p.id, published: p._on !== false, position: i, data: { ...p._d, season: p.season || '' } }));
+  Object.keys(s.votd).forEach((k) => { const r = refArr(s.votd[k]); if (r) out.push({ kind: 'votd', id: k, published: true, position: 0, data: { ref: r } }); });
+  return out;
+}
+const contentMap = (list) => Object.fromEntries(list.map((it) => [it.kind + ':' + it.id, { item: it, json: JSON.stringify([it.data, it.published, it.position]) }]));
+const KIND_NAME = { post: 'post', plan: 'reading plan', collection: 'topic', season: 'season', votd: 'Verse of the Day' };
+function logFromAudit(rows) {
+  return rows.map((l) => { const d = l.details || {}, a = String(l.action || '');
+    const kind = a.startsWith('user.') ? 'account' : a.startsWith('content.') ? 'content' : 'settings';
+    let action = a, target = l.target || '', detail = l.reason || '';
+    if (a === 'user.set_status') { action = { active: 'Reactivated account', suspended: 'Suspended account', deactivated: 'Deactivated account' }[d.to] || 'Changed account status'; target = l.target_name || 'An account'; }
+    else if (kind === 'content') {
+      action = ({ 'content.create': 'Added ', 'content.update': 'Updated ', 'content.delete': 'Deleted ' }[a] || 'Changed ') + (KIND_NAME[d.kind] || 'item');
+      let t = d.title || d.id || ''; if (d.kind === 'votd') { try { t = d.id + ' · ' + refTxt(JSON.parse(d.title)); } catch (e) { t = d.id; } }
+      target = t; detail = a === 'content.delete' ? 'A copy is kept in the audit log' : d.published === false ? 'Saved as draft' : 'Live in the app';
+    }
+    return { at: new Date(l.at).getTime(), who: l.admin_email || 'Unknown', kind, action, target, detail }; });
+}
 
 class Component extends DCLogic {
   constructor(p) {
@@ -1044,7 +1099,7 @@ class Component extends DCLogic {
   dk(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   say(t) { clearTimeout(this.tt); this.setState({ toast: t }); this.tt = setTimeout(() => this.setState({ toast: null }), 3200); }
   edit(patch) { this.setState({ ...patch, dirty: (this.state.dirty || 0) + 1 }); }
-  logIt(kind, action, target, detail) { const who = (ROLES.find((r) => r[0] === this.state.role) || ROLES[0])[1]; this.setState((st) => ({ log: [{ at: Date.now(), who, kind, action, target, detail }, ...(st.log || [])] })); }
+  logIt(kind, action, target, detail) { if (this.isLive) return; const who = (ROLES.find((r) => r[0] === this.state.role) || ROLES[0])[1]; this.setState((st) => ({ log: [{ at: Date.now(), who, kind, action, target, detail }, ...(st.log || [])] })); }
   componentWillUnmount() { clearTimeout(this.tt); if (this.gateOff) this.gateOff(); this.stopData(); }
   // Load real data once signed in, then refresh every 30 seconds and whenever
   // the window regains focus, so new sign-ups appear without reloading.
@@ -1054,6 +1109,42 @@ class Component extends DCLogic {
     this.onFocus = () => this.loadData();
     window.addEventListener('focus', this.onFocus);
     this.loadData();
+    this.loadContent();
+  }
+  // Content, drafts included. Replaces the Content screen's lists, so it runs at
+  // sign-in and after publishing, never while there are unpublished edits.
+  async loadContent() {
+    const A = this.props.services && this.props.services.admin;
+    if (!A || !A.contentList) return;
+    let r; try { r = await A.contentList(); } catch (e) { r = { ok: false, message: 'No connection. Check your internet and try again.' }; }
+    if (!this.dataTimer) return;
+    if (!r.ok) { this.setState({ contentErr: 'Couldn’t load content. ' + (r.message || '') }); return; }
+    const c = contentToAdmin(r.items);
+    this.contentBase = contentMap(adminToContent({ ...this.state, ...c }));
+    this.setState({ ...c, postCats: ['Devotionals', 'Teachings'], dirty: 0, contentErr: '', postSel: null, postDel: false, topicSel: null, topicDel: false });
+  }
+  async loadLog() {
+    const A = this.props.services && this.props.services.admin;
+    if (!A || !A.auditLog || (this.state.role !== 'owner' && this.state.role !== 'admin')) return;
+    let r; try { r = await A.auditLog(300); } catch (e) { r = { ok: false }; }
+    if (this.dataTimer && r.ok) this.setState({ log: logFromAudit(r.entries) });
+  }
+  // Publish changes: save what differs from the database, delete what was removed.
+  async publishLive() {
+    const A = this.props.services && this.props.services.admin;
+    if (!A || this.publishing) return;
+    if (!this.contentBase) { this.say('Content is still loading. Try again in a moment.'); this.loadContent(); return; }
+    const cur = contentMap(adminToContent(this.state)), base = this.contentBase || {};
+    const save = Object.keys(cur).filter((k) => !base[k] || base[k].json !== cur[k].json).map((k) => cur[k].item);
+    const remove = Object.keys(base).filter((k) => !cur[k]).map((k) => ({ kind: base[k].item.kind, id: base[k].item.id }));
+    if (!save.length && !remove.length) { this.setState({ dirty: 0 }); this.say('Everything is already published.'); return; }
+    this.publishing = true; this.setState({ pubBusy: true });
+    let r; try { r = await A.contentPublish({ save, remove }); } catch (e) { r = { ok: false, message: 'No connection. Check your internet and try again.' }; }
+    this.publishing = false; this.setState({ pubBusy: false });
+    if (!r.ok) { this.say('Publishing stopped: ' + (r.message || 'try again') + ' Your edits are still here; publish again to finish.'); return; }
+    const n = save.length + remove.length;
+    this.say(n + ' change' + (n > 1 ? 's' : '') + ' published. People see them the next time they open RHEMA.');
+    this.loadContent(); this.loadLog();
   }
   stopData() {
     if (this.dataTimer) { clearInterval(this.dataTimer); this.dataTimer = null; }
@@ -1066,6 +1157,7 @@ class Component extends DCLogic {
     this.loading = true; this.setState({ dataBusy: true });
     let r;
     try { r = await A.dashboard(180); } catch (e) { r = { ok: false, message: 'No connection. Check your internet and try again.' }; }
+    this.loadLog();
     this.loading = false;
     if (!this.dataTimer) return; // signed out meanwhile
     if (r.ok) {
@@ -1302,6 +1394,8 @@ class Component extends DCLogic {
 
     // ---------- content: artwork ----------
     const artItem = (kind, id, title) => { const key = kind + id, up = s.artUp[key];
+      if (LIVE) { const no = () => this.say('Artwork uploads aren’t connected yet. The app shows generated artwork.');
+        return { title, uploaded: false, source: 'Generated artwork', art: 'display: block; height: 110px; background: ' + this.art(key), shuffle: no, upload: (e) => { no(); try { e.target.value = ''; } catch (x) {} }, reset: no }; }
       return { title, uploaded: !!up, source: up ? 'Uploaded image' : 'Generated artwork', art: 'display: block; height: 110px; background: ' + (up ? 'center / cover no-repeat url(' + up + ')' : this.art(key + (s.artSeed[key] || ''))),
         shuffle: () => this.edit({ artSeed: { ...s.artSeed, [key]: (s.artSeed[key] || 0) + 1 }, artUp: { ...s.artUp, [key]: undefined } }),
         upload: (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; if (!/^image\//.test(f.type)) { this.say('Choose an image file.'); return; } this.edit({ artUp: { ...s.artUp, [key]: URL.createObjectURL(f) } }); },
@@ -1387,7 +1481,7 @@ class Component extends DCLogic {
 
     // ---------- titles / access ----------
     const titles = { overview: ['Overview', 'How RHEMA is doing today'], users: ['Users', 'Everyone registered on RHEMA'], user: [U ? U.name : 'User', 'Activity summary · no private content'], engagement: ['Engagement', 'How people use RHEMA’s features'], analytics: ['Analytics', 'Trends, retention and content performance'],
-      content: ['Content', 'Posts, topics, seasons, plans, Verse of the Day and artwork'], badges: ['Badges', 'Medals readers earn in the app'], bible: ['Bible Versions', 'Translations offered in RHEMA'], audio: ['Audio Bible', 'Narration and listening'], focus: ['Focus Sounds', 'Sounds readers play while reading'],
+      content: ['Content', 'Posts, topics, seasons, plans, Verse of the Day' + (this.isLive ? '' : ' and artwork')], badges: ['Badges', 'Medals readers earn in the app'], bible: ['Bible Versions', 'Translations offered in RHEMA'], audio: ['Audio Bible', 'Narration and listening'], focus: ['Focus Sounds', 'Sounds readers play while reading'],
       notifications: ['Notifications', 'Reminders and announcements'], rabbi: ['Rabbi', 'How Rabbi behaves'], settings: ['Settings', 'Features, defaults and team'], bin: ['Recycle bin', 'Deleted accounts wait here for 90 days'], log: ['Activity log', 'Every change made in this dashboard'] };
     const ttl = titles[s.view] || titles.overview, ok = allowed(s.view === 'user' ? 'users' : s.view);
     const soonV = LIVE && !!SOON[s.view];
@@ -1414,6 +1508,7 @@ class Component extends DCLogic {
         speaker: PS.speaker || '', typeSpeaker: (e) => pUpd({ speaker: e.target.value.slice(0, 60) }),
         hasAudio: !!PS.audio, noAudio: !PS.audio, audioName: PS.audioName || '', audioMeta: PS.mins ? PS.mins + ' min' : 'Reading length…', audioSrc: PS.audio || '',
         uploadAudio: (e) => { const f = e.target.files && e.target.files[0]; if (!f) return;
+          if (LIVE) { try { e.target.value = ''; } catch (x) {} this.setState({ postErr: 'Audio uploads aren’t connected yet (they need file storage). Use an article or a YouTube or Vimeo video for now.' }); return; }
           if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name)) { this.setState({ postErr: 'Choose an audio file (MP3, M4A, AAC, WAV or OGG).' }); return; }
           if (f.size > 200 * 1024 * 1024) { this.setState({ postErr: 'That file is over 200 MB. Export it at a lower bitrate (64–96 kbps is plenty for speech).' }); return; }
           const url = URL.createObjectURL(f), id = PS.id; pUpd({ audio: url, audioName: f.name, mins: 0 });
@@ -1430,6 +1525,7 @@ class Component extends DCLogic {
         remove: () => { if (!s.postDel) { this.setState({ postDel: true }); return; } this.edit({ posts: s.posts.filter((x) => x.id !== PS.id), postSel: null, postDel: false }); this.say('Post deleted.'); },
         close: () => { if (!(PS.title || '').trim()) { this.setState({ postErr: 'Give the post a title.' }); return; }
           if (PS.ref && !this.parseRef(PS.ref)) { this.setState({ postErr: 'Use a reference like John 3:16, with the full book name.' }); return; }
+          if (LIVE && PS.cat === 'Devotionals' && !(PS.ref || '').trim()) { this.setState({ postErr: 'A devotional needs a key verse, like Psalm 23:1.' }); return; }
           if (PS.on && PS.type === 'audio' && !PS.audio) { this.setState({ postErr: 'Upload the audio file before publishing, or switch the post to Draft.' }); return; }
           if (PS.on && PS.type === 'video' && !vidOk(PS.video)) { this.setState({ postErr: 'Paste a YouTube or Vimeo link before publishing, or switch the post to Draft.' }); return; }
           this.setState({ posts: s.posts.map((x) => x.id === PS.id ? { ...x, title: x.title.trim(), ref: x.ref ? this.parseRef(x.ref) : '', isNew: false } : x), postSel: null, postDel: false, postErr: '' }); } } : { cats: [] };
@@ -1517,7 +1613,7 @@ class Component extends DCLogic {
           setN({ chapters: Array.from(got), have: got.size, skipped: (NS.skipped || 0) + skipped, host: 'Uploaded files' }); this.say(fmt(fs.length - skipped) + ' chapter files added' + (skipped ? ', ' + skipped + ' not recognised' : '') + '.'); },
         done: () => { this.logIt('content', 'Updated narration', s.narrSel, NS.kind === 'recorded' ? 'Recorded · ' + fmt(NS.have || 0) + ' of 1,189 chapters' : 'Device voice'); this.setState({ narrSel: null }); } } : {};
 
-    const cTabDefs = [['posts', 'Posts', s.posts.length], ['topics', 'Topics', s.topics.length], ['seasons', 'Seasonal', s.seasons.length], ['plans', 'Reading plans', s.plans.length], ['votd', 'Verse of the Day', Object.keys(s.votd).length], ['art', 'Artwork', s.posts.length + s.plans.length]];
+    const cTabDefs = [['posts', 'Posts', s.posts.length], ['topics', 'Topics', s.topics.length], ['seasons', 'Seasonal', s.seasons.length], ['plans', 'Reading plans', s.plans.length], ['votd', 'Verse of the Day', Object.keys(s.votd).length], ...(LIVE ? [] : [['art', 'Artwork', s.posts.length + s.plans.length]])];
 
     return {
       ...this.gateVals(T),
@@ -1550,7 +1646,7 @@ class Component extends DCLogic {
       title: ttl[0], subtitle: ttl[1], hasCrumb: s.view === 'user', crumb: 'Users', crumbGo: go('users'),
       showRange: ok && !soonV && ['overview', 'engagement', 'analytics', 'badges', 'audio'].includes(s.view),
       ranges: [7, 30, 90].map((d) => ({ label: d + ' days', on: R === d ? 'true' : 'false', style: segBtn(R === d), pick: () => this.setState({ range: d }) })),
-      hasDirty: dirtyN > 0, dirtyCount: dirtyN, publish: () => { this.setState({ dirty: 0 }); this.logIt('content', 'Published changes', dirtyN + ' change' + (dirtyN > 1 ? 's' : ''), 'Live in the app'); this.say(dirtyN + ' change' + (dirtyN > 1 ? 's' : '') + ' published.'); },
+      hasDirty: dirtyN > 0, dirtyCount: dirtyN, publish: () => { if (LIVE) { this.publishLive(); return; } this.setState({ dirty: 0 }); this.logIt('content', 'Published changes', dirtyN + ' change' + (dirtyN > 1 ? 's' : ''), 'Live in the app'); this.say(dirtyN + ' change' + (dirtyN > 1 ? 's' : '') + ' published.'); },
       toggleTheme: () => this.setState({ theme: dark ? 'light' : 'dark' }), themeLabel: dark ? 'Switch to light theme' : 'Switch to dark theme',
       noAccess: !ok, noAccessText: 'The ' + (ROLES.find((r) => r[0] === s.role) || ROLES[0])[1] + ' role can’t open this section. Switch the role preview, or ask an Owner for access.',
       vOverview: v('overview'), vUsers: v('users'), vUser: ok && s.view === 'user' && !!U, vEngagement: v('engagement'), vAnalytics: v('analytics'), vContent: v('content'), vBadges: v('badges'), vBible: v('bible'), vAudio: v('audio'), vFocus: v('focus'), vNotif: v('notifications'), vRabbi: v('rabbi'), vSettings: v('settings'), vBin: v('bin'), vLog: v('log'),
@@ -1570,7 +1666,7 @@ class Component extends DCLogic {
       cTabs: cTabDefs.map(([id, label, n]) => ({ label, count: n, on: s.cTab === id ? 'true' : 'false', pick: () => this.setState({ cTab: id }),
         countStyle: 'margin-left: 8px; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 8px; background: ' + T.surf2 + '; color: ' + T.sub,
         style: 'height: 44px; padding: 0 14px; border: none; background: transparent; font-size: 14px; font-weight: ' + (s.cTab === id ? 800 : 600) + '; color: ' + (s.cTab === id ? T.ink : T.sub) + '; box-shadow: inset 0 -2px 0 ' + (s.cTab === id ? T.ink : 'transparent') + '; display: flex; align-items: center' })),
-      cPosts: s.cTab === 'posts', catRows, postFilters, postRows, noPosts: postRows.length === 0, pe, hasPostSel: !!PS, newPost, addCat, newCatVal: s.newCat || '', typeNewCat: (e) => this.setState({ newCat: e.target.value }),
+      cPosts: s.cTab === 'posts', catRows, postFilters, postRows, noPosts: postRows.length === 0, pe, hasPostSel: !!PS, newPost, addCat, canAddCat: !LIVE, postsIntro: LIVE ? 'Publish devotionals and teachings as articles or YouTube and Vimeo videos. Changes reach the app when you press Publish changes; drafts stay hidden. Audio uploads and artwork need file storage, which isn’t connected yet.' : 'Publish articles, audio teachings and videos under any category you create. A category appears in the app once it has a published post; until then readers don’t see it.', newCatVal: s.newCat || '', typeNewCat: (e) => this.setState({ newCat: e.target.value }),
       cTopics: s.cTab === 'topics', cSeasons: s.cTab === 'seasons', cPlans: s.cTab === 'plans', cVotd: s.cTab === 'votd', cArt: s.cTab === 'art',
       featuredNote: featN + ' of 8 featured on Discover · order here is the order in the app', topicRows, noTopicSel: !TS, hasTopicSel: !!TS, te,
       newTopic: () => { const id = 'topic-' + Date.now().toString(36); setTopics([...s.topics, { id, name: 'New topic', ic: 'book', tone: s.topics.length % 4, featured: false, refs: [] }], { topicSel: id, topicErr: '', topicDraftRef: '', topicDel: false }); },

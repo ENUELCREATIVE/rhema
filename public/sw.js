@@ -3,6 +3,7 @@
 // What it keeps on the device:
 //   - the app page and its code (so RHEMA opens offline)
 //   - the fonts
+//   - the badge medals and brand images (so badges show offline)
 //   - each Bible translation once it has been opened (offline reading)
 // What it never touches: anything sent to Supabase (accounts, sync, admin).
 // Only the RHEMA app registers it, for /app and /app.html (scope "/app"):
@@ -88,7 +89,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Code, styles, icons, brand images: these never change under the same name.
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/brand/') || url.pathname === '/manifest.webmanifest') {
+  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/brand/') || url.pathname.startsWith('/medals/') || url.pathname === '/manifest.webmanifest') {
     event.respondWith((async () => {
       const hit = await caches.match(req, { cacheName: SHELL, ignoreVary: true });
       if (hit) return hit;

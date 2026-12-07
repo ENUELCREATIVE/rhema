@@ -17,13 +17,13 @@
 async function keepWhatLoaded() {
   const sw = navigator.serviceWorker;
   if (!sw.controller) {
-    await new Promise((res) => { sw.addEventListener('controllerchange', res, { once: true }); setTimeout(res, 5000); });
+    await new Promise((res) => { sw.addEventListener('controllerchange', res, { once: true }); setTimeout(res, 60000); });
   }
   if (!sw.controller) return;
   const done = new Set();
   const keep = (u) => {
     const url = new URL(u);
-    const wanted = (url.origin === location.origin && /^\/(bibles|brand)\//.test(url.pathname)) || /^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+    const wanted = (url.origin === location.origin && /^\/(bibles|brand|medals)\//.test(url.pathname)) || /^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
     if (!wanted || done.has(u)) return null;
     done.add(u);
     return fetch(u, { mode: 'cors', credentials: 'omit' }).catch(() => {});

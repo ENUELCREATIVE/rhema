@@ -3,6 +3,8 @@
 // intercepted, so the real project is never contacted and no emails are sent.
 // Exported for tests/run.mjs.
 import { randomUUID } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const jwt = (user, aal = 'aal1') => `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: user.id, role: 'authenticated', aal, amr: aal === 'aal2' ? [{ method: 'totp', timestamp: Math.floor(Date.now() / 1000) }, { method: 'password', timestamp: Math.floor(Date.now() / 1000) }] : [{ method: 'password', timestamp: Math.floor(Date.now() / 1000) }], session_id: 's-' + user.id, is_anonymous: user.is_anonymous, exp: Math.floor(Date.now() / 1000) + 3600 })}.sig`;
@@ -25,6 +27,16 @@ export async function installStandIn(page, supabaseUrl, { liveHealth = false, an
   st.dashboard = () => ({ generated_at: new Date().toISOString(), today: new Date().toISOString().slice(0, 10), days: 180, truncated: false,
     totals: { users: st.dash.length, registered: st.dash.filter((u) => !u.is_guest).length, guests: st.dash.filter((u) => u.is_guest).length, verified: st.dash.filter((u) => u.verified && !u.is_guest).length, suspended: st.dash.filter((u) => u.status !== 'active').length },
     users: st.dash.map((u) => ({ ...u })) });
+  // Content (same rows as the seed migration), plus today's Verse of the Day
+  // and a published teaching, so the app shows content from the database.
+  const seed = fs.readFileSync(path.join(import.meta.dirname, '..', 'supabase', 'migrations', '20261207171212_content_seed.sql'), 'utf8');
+  st.content = [...seed.matchAll(/\('(\w+)', '([^']+)', '((?:[^']|'')*)'::jsonb, (true|false), (\d+)\)/g)]
+    .map((m) => ({ kind: m[1], id: m[2], data: JSON.parse(m[3].replace(/''/g, "'")), published: m[4] === 'true', position: +m[5] }));
+  const d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  st.content.push({ kind: 'votd', id: today, data: { ref: [42, 3, 16] }, published: true, position: 0 });
+  st.content.push({ kind: 'post', id: 'stand-in-teaching', data: { cat: 'Teachings', type: 'article', title: 'Stand-in teaching', ref: [44, 8, 28], body: ['A teaching published from the Admin.'] }, published: true, position: 9 });
+  st.contentSaves = []; st.contentDeletes = [];
+  st.audit = [{ id: 1, at: new Date().toISOString(), admin_email: 'owner@example.com', action: 'user.set_status', target: 'x', target_name: 'Samuel Mensah', reason: 'Spam', details: { from: 'active', to: 'suspended' } }];
   const newSession = (user, aal = 'aal1') => ({ access_token: jwt(user, aal), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: randomUUID(), user });
   const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) });
 
@@ -103,6 +115,25 @@ export async function installStandIn(page, supabaseUrl, { liveHealth = false, an
       u.status = body.p_status; st.statusChanges.push(body);
       return route.fulfill({ status: 204, body: '' });
     }
+    // Content: the app reads what is published; the Admin lists, saves and deletes.
+    if (p === '/rest/v1/rpc/content_published') return json(route, 200, st.content.filter((x) => x.published).map(({ kind, id, data }) => ({ kind, id, data })));
+    const staff = () => { const a = st.current && accounts[st.current.email]; return a && a.role && st.aal === 'aal2'; };
+    if (p === '/rest/v1/rpc/admin_content_list') return staff() ? json(route, 200, st.content) : json(route, 403, { code: '42501', message: 'forbidden' });
+    if (p === '/rest/v1/rpc/admin_content_save') {
+      if (!staff()) return json(route, 403, { code: '42501', message: 'forbidden' });
+      st.contentSaves.push(body);
+      const i = st.content.findIndex((x) => x.kind === body.p_kind && x.id === body.p_id);
+      const row = { kind: body.p_kind, id: body.p_id, data: body.p_data, published: body.p_published !== false, position: body.p_position ?? (i >= 0 ? st.content[i].position : 0) };
+      if (i >= 0) st.content[i] = row; else st.content.push(row);
+      st.audit.unshift({ id: st.audit.length + 1, at: new Date().toISOString(), admin_email: st.current.email, action: i >= 0 ? 'content.update' : 'content.create', target: body.p_kind + ':' + body.p_id, target_name: null, reason: null, details: { kind: body.p_kind, id: body.p_id, published: row.published, title: body.p_data.title || body.p_data.name || JSON.stringify(body.p_data.ref) } });
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (p === '/rest/v1/rpc/admin_content_delete') {
+      if (!staff()) return json(route, 403, { code: '42501', message: 'forbidden' });
+      st.contentDeletes.push(body); st.content = st.content.filter((x) => !(x.kind === body.p_kind && x.id === body.p_id));
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (p === '/rest/v1/rpc/admin_audit_log') return staff() ? json(route, 200, st.audit) : json(route, 403, { code: '42501', message: 'forbidden' });
     if (p === '/auth/v1/logout') { st.current = null; st.aal = 'aal1'; return route.fulfill({ status: 204, body: '' }); }
     if (p === '/rest/v1/rpc/my_account_status') {
       const u = st.current;
@@ -147,6 +178,7 @@ export async function runAuthFlow({ browser, BASE, DEVICE, supabaseUrl, check, s
 
   const guestId = st.current && st.current.id;
   check('auth: a guest gets a real (anonymous) account on first launch', !!guestId && users.get(guestId).is_anonymous);
+  for (let i = 0; i < 25 && !st.activity; i++) await page.waitForTimeout(200); // recorded just after sign-in
   check('activity: the app records today\'s visit once', st.activity === 1, `${st.activity || 0} calls`);
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
@@ -194,6 +226,8 @@ export async function runAuthFlow({ browser, BASE, DEVICE, supabaseUrl, check, s
   check('auth: the name is saved to the profile', profiles.get(guestId).display_name === 'Grace' || (u.user_metadata || {}).display_name === 'Grace');
   const stored = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
   check('auth: the password is never stored on the device', !stored.includes('correct-horse-9'));
+  // The app saves its state shortly after a change: wait for the signed-in account to be saved.
+  await page.waitForFunction(() => { try { return (JSON.parse(localStorage.getItem('rhema-proto-v1') || '{}').acct || {}).status === 'signed'; } catch (e) { return false; } }, null, { timeout: 5000 }).catch(() => {});
   const appState = await page.evaluate(() => JSON.parse(localStorage.getItem('rhema-proto-v1') || '{}').acct || {});
   check('auth: the Profile shows the signed-in account', appState.status === 'signed' && appState.email === 'grace@example.com' && appState.name === 'Grace');
   await shot(page, 'auth-signed-in');

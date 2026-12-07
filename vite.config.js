@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import { resolve } from 'node:path';
-import { copyFileSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const __dirname = import.meta.dirname;
@@ -74,7 +74,12 @@ function installableApp() {
       }
       const html = readFileSync(resolve(outDir, 'app.html'), 'utf8');
       const assets = [...new Set([...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]))];
-      const precache = ['/app.html', ...assets, '/manifest.webmanifest', '/icons/icon-192.png', '/icons/apple-touch-icon.png', '/brand/rhema-mark-ink.png', '/brand/rhema-mark-light.png'];
+      // Badge medals and brand images the app's code names: stored at install so
+      // badges and logos show offline even if that screen was never opened online.
+      const code = assets.filter((a) => a.endsWith('.js')).map((a) => readFileSync(resolve(outDir, a.slice(1)), 'utf8')).join('\n');
+      const images = [...new Set([...code.matchAll(/\/(?:medals|brand)\/[A-Za-z0-9._-]+\.(?:svg|png|webp|jpg)/g)].map((m) => m[0]))]
+        .filter((p) => existsSync(resolve(outDir, p.slice(1))));
+      const precache = [...new Set(['/app.html', ...assets, '/manifest.webmanifest', '/icons/icon-192.png', '/icons/apple-touch-icon.png', '/brand/rhema-mark-ink.png', '/brand/rhema-mark-light.png', ...images])];
       const build = createHash('sha256').update(html).digest('hex').slice(0, 12);
       const src = readFileSync(sw, 'utf8')
         .replace("const BUILD = '__RHEMA_BUILD__';", `const BUILD = ${JSON.stringify(build)};`)

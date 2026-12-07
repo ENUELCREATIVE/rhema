@@ -38,6 +38,7 @@ await new Promise((res, rej) => {
 });
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
+let noSupabase = null; // a second browser for the offline test (see open)
 try {
   // Tests never create users or data in the real Supabase project: every request
   // goes to a stand-in, except the read-only health check (to prove the real
@@ -47,10 +48,15 @@ try {
   const supabaseUrl = envUrl ? envUrl.replace(/\/+$/, '') : null;
   const { installStandIn, runAuthFlow } = await import('./auth-flow.mjs');
 
-  async function open(device, url) {
-    const ctx = await browser.newContext(DEVICES[device]);
+  async function open(device, url, { standIn = true } = {}) {
+    // The offline test runs without the stand-in, because intercepting requests
+    // stops the service worker from answering the page (real phones never
+    // intercept). Its browser cannot reach Supabase at all, so no account is made.
+    if (!standIn && !noSupabase) noSupabase = await chromium.launch({ channel: 'chrome', headless: true,
+      args: supabaseUrl ? ['--host-resolver-rules=MAP ' + new URL(supabaseUrl).hostname + ' ~NOTFOUND'] : [] });
+    const ctx = await (standIn ? browser : noSupabase).newContext(DEVICES[device]);
     const page = await ctx.newPage();
-    if (supabaseUrl) await installStandIn(page, supabaseUrl, { liveHealth: true });
+    if (supabaseUrl && standIn) await installStandIn(page, supabaseUrl, { liveHealth: true });
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
@@ -155,7 +161,7 @@ try {
   // 6b. Installable app: Chrome accepts it as installable, the icons load, and
   // after one visit it opens and shows the Bible with no connection.
   {
-    const { ctx, page, errors } = await open('android', '/app.html');
+    const { ctx, page, errors } = await open('android', '/app.html', { standIn: false });
     await page.waitForFunction(() => document.documentElement.dataset.sw === 'ready', null, { timeout: 15000 }).catch(() => {});
     check('install: offline support is active', (await page.evaluate(() => document.documentElement.dataset.sw)) === 'ready');
     const cdp = await ctx.newCDPSession(page);
@@ -180,6 +186,16 @@ try {
     const verse = await page.locator('text=There was a man of the Pharisees').count();
     check('offline: the Bible opened before can be read offline', verse > 0);
     await shot(page, 'offline-bible');
+    // Badges were never opened online in this visit: their medals must still show.
+    await page.locator('nav[aria-label="Main"] button', { hasText: 'Profile' }).click();
+    await page.waitForTimeout(1200);
+    const medals = await page.evaluate(async () => {
+      const imgs = [...document.querySelectorAll('img')].filter((i) => (i.getAttribute('src') || '').startsWith('/medals/'));
+      await Promise.all(imgs.map((i) => i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; })));
+      return { n: imgs.length, broken: imgs.filter((i) => !i.naturalWidth).map((i) => i.getAttribute('src')) };
+    });
+    check('offline: badge medals show with no connection', medals.n > 0 && medals.broken.length === 0, JSON.stringify(medals));
+    await shot(page, 'offline-badges');
     await ctx.setOffline(false);
     check('install: no page errors', errors.filter((e) => !/Failed to fetch|ERR_INTERNET_DISCONNECTED|net::/.test(e)).length === 0, errors.join(' | '));
     await ctx.close();
@@ -251,6 +267,22 @@ try {
       check('install row: hidden once RHEMA is installed', (await row(page).count()) === 0);
       await ctx.close();
     }
+  }
+
+  // 6c2. Content published from the Admin reaches the app, and stays offline.
+  if (supabaseUrl) {
+    const { ctx, page, errors } = await open('android', '/app.html');
+    // The verse text needs the Bible translation, which can take a moment to load.
+    await page.waitForFunction(() => /For God so loved the world/.test(document.body.innerText), null, { timeout: 10000 }).catch(() => {});
+    const home = await page.locator('main, body').first().innerText();
+    check('content: Home shows today’s Verse of the Day from the Admin', /John 3:16/.test(home) && /For God so loved the world/.test(home), home.slice(0, 200));
+    check('content: a teaching published from the Admin appears in the app', (await page.locator('text=Stand-in teaching').count()) >= 1);
+    check('content: the built-in devotionals still show', (await page.locator('text=Light for the Next Step').count()) + (await page.locator('text=Rest for the Weary').count()) + (await page.locator('text=Strength in Waiting').count()) >= 1);
+    const kept = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('rhema-content-v1')).items.length; } catch (e) { return 0; } });
+    check('content: a copy is kept on the device for offline use', kept > 30, String(kept));
+    await shot(page, 'content-home');
+    check('content: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
   }
 
   // 6d. One site: the landing page at "/", the app at "/app", offline support
@@ -536,12 +568,31 @@ try {
     await page.waitForTimeout(300);
     check('admin live: Engagement says "No data yet" instead of sample charts', (await main.locator('text=No data yet').count()) === 1 && (await main.locator('text=Chapters marked as read per day').count()) === 0);
     // Screens with no backend yet say so instead of showing sample data.
-    for (const [nav, title] of [['Recycle bin', 'The recycle bin isn’t connected yet'], ['Content', 'Content isn’t connected yet'], ['Activity log', 'The activity log isn’t connected yet']]) {
+    for (const [nav, title] of [['Recycle bin', 'The recycle bin isn’t connected yet']]) {
       await aside.locator('button', { hasText: nav }).click();
       await page.waitForTimeout(250);
       check(`admin live: ${nav} says "Not yet available"`, (await main.locator('text=Not yet available').count()) === 1 && (await main.locator(`text=${title}`).count()) === 1 && (await main.locator('table').count()) === 0);
     }
     await page.screenshot({ path: path.join(out, 'admin-live-soon.png') });
+
+    // Content comes from the database; editing and Publish changes save it there.
+    await aside.locator('button', { hasText: 'Content' }).click();
+    await page.waitForTimeout(500);
+    check('admin live: Content lists the database posts, drafts included', (await main.locator('text=Not yet available').count()) === 0 && (await main.locator('button', { hasText: 'Light for the Next Step' }).count()) === 1 && (await main.locator('button', { hasText: 'Stand-in teaching' }).count()) === 1);
+    check('admin live: no Artwork tab or new categories until image storage exists', (await main.locator('[role="tab"]', { hasText: 'Artwork' }).count()) === 0 && (await main.locator('text=New category name').count()) === 0);
+    await main.locator('button', { hasText: 'Light for the Next Step' }).click();
+    await main.locator('label', { hasText: 'Title' }).locator('input').fill('Light for Today');
+    await main.locator('button', { hasText: /^Done$/ }).click();
+    await page.locator('button', { hasText: 'Publish changes' }).click();
+    await page.waitForTimeout(1200);
+    const saved = st.contentSaves.filter((x) => x.p_kind === 'post' && x.p_id === 'd1');
+    check('admin live: Publish changes saves only what changed', st.contentSaves.length === 1 && saved.length === 1 && saved[0].p_data.title === 'Light for Today' && JSON.stringify(saved[0].p_data.ref) === '[18,119,105]' && saved[0].p_data.body.length === 2, JSON.stringify(st.contentSaves.map((x) => x.p_kind + ':' + x.p_id)));
+    check('admin live: nothing is deleted by publishing an edit', st.contentDeletes.length === 0);
+    await page.screenshot({ path: path.join(out, 'admin-live-content.png') });
+    await aside.locator('button', { hasText: 'Activity log' }).click();
+    await page.waitForTimeout(700);
+    check('admin live: Activity log shows the database audit log', (await main.locator('text=Not yet available').count()) === 0 && (await main.locator('td', { hasText: 'Updated post' }).count()) === 1 && (await main.locator('td', { hasText: 'Suspended account' }).count()) >= 1 && (await main.locator('td', { hasText: 'Samuel Mensah' }).count()) >= 1);
+    await page.screenshot({ path: path.join(out, 'admin-live-log.png') });
 
     await aside.locator('button', { hasText: 'Sign out' }).click();
     await page.waitForTimeout(800);
@@ -586,6 +637,7 @@ try {
   }
 } finally {
   await browser.close();
+  if (noSupabase) await noSupabase.close();
   server.kill();
 }
 
