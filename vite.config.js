@@ -64,7 +64,10 @@ function installableApp() {
       const sw = resolve(outDir, 'sw.js');
       if (SITE !== 'all' && SITE !== 'app') {
         for (const f of ['sw.js', 'manifest.webmanifest']) rmSync(resolve(outDir, f), { force: true });
-        rmSync(resolve(outDir, 'icons'), { recursive: true, force: true });
+        // Bible texts are only for the app. The website keeps the icons for its
+        // favicon; the admin needs none.
+        rmSync(resolve(outDir, 'bibles'), { recursive: true, force: true });
+        if (SITE !== 'site') rmSync(resolve(outDir, 'icons'), { recursive: true, force: true });
         return;
       }
       const html = readFileSync(resolve(outDir, 'app.html'), 'utf8');
@@ -80,7 +83,13 @@ function installableApp() {
   };
 }
 
+// Where the website's "Open RHEMA" buttons go. The website is its own Vercel
+// project, so it links to the app's address; set VITE_APP_URL there once the
+// app has its own domain. Builds that include the app link to /app.html.
+const APP_URL = process.env.VITE_APP_URL || (SITE === 'site' ? 'https://rhema-jade.vercel.app/' : '/app.html');
+
 export default defineConfig(({ mode }) => ({
+  define: { 'import.meta.env.VITE_APP_URL': JSON.stringify(APP_URL) },
   plugins: [react(), servePageAtRoot(), installableApp(), ...(mode === 'phone' ? [basicSsl()] : [])],
   server: mode === 'phone' ? { host: '0.0.0.0', port: 5173, strictPort: true } : undefined,
   build: {

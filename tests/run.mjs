@@ -513,7 +513,14 @@ try {
 
     await aside.locator('button', { hasText: 'Engagement' }).click();
     await page.waitForTimeout(300);
-    check('admin live: Engagement says "No data yet" instead of sample charts', (await main.locator('text=No data yet').count()) === 1 && (await main.locator('text=Chapters read per day').count()) === 0);
+    check('admin live: Engagement says "No data yet" instead of sample charts', (await main.locator('text=No data yet').count()) === 1 && (await main.locator('text=Chapters marked as read per day').count()) === 0);
+    // Screens with no backend yet say so instead of showing sample data.
+    for (const [nav, title] of [['Recycle bin', 'The recycle bin isn’t connected yet'], ['Content', 'Content isn’t connected yet'], ['Activity log', 'The activity log isn’t connected yet']]) {
+      await aside.locator('button', { hasText: nav }).click();
+      await page.waitForTimeout(250);
+      check(`admin live: ${nav} says "Not yet available"`, (await main.locator('text=Not yet available').count()) === 1 && (await main.locator(`text=${title}`).count()) === 1 && (await main.locator('table').count()) === 0);
+    }
+    await page.screenshot({ path: path.join(out, 'admin-live-soon.png') });
 
     await aside.locator('button', { hasText: 'Sign out' }).click();
     await page.waitForTimeout(800);

@@ -1,8 +1,12 @@
 /* GENERATED from design/Admin.dc.html <helmet>. */
 
 body{margin:0}
-button,input,select{font-family:inherit}
+button,input,select,textarea{font-family:inherit}
 button{cursor:pointer}
 a{color:#414650}a:hover{color:#20232B}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #9298A2;outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #9298A2;outline-offset:2px}
 .sc{scrollbar-width:thin}
+.ad-side{position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.ad-side::-webkit-scrollbar{display:none}@media (max-width:760px){.ad-side{position:static;height:auto;overflow:visible}}
+@keyframes adIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.ad-in{animation:adIn .28s cubic-bezier(.2,.7,.2,1) both}
+@keyframes adShine{0%{background-position:160% 0}60%,100%{background-position:-60% 0}}.ad-shine{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 62%);background-size:260% 100%;animation:adShine 4.5s ease-in-out infinite;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.ad-in,.ad-shine{animation:none}}

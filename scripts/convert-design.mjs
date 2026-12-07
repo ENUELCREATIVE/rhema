@@ -19,21 +19,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const designDir = path.join(root, 'design');
 const outDir = path.join(root, 'src', 'generated');
 
-// Design asset ids → files in public/.
-const ASSETS = {
-  '7c4b9272abf0536fce40f43b78f9cfca': '/brand/rhema-full-ink.png',
-  '2ccf5862f15feaf65def46ebc8714eef': '/brand/rhema-full-light.png',
-  '1dd8d4c45bd4291fc78fcb0e8941f7e1': '/brand/rhema-mark-ink.png',
-  '0c81498900ac92a9b4f4c698beebce0c': '/brand/rhema-mark-light.png',
-  'bf3968c5c0ba76e055c67a55de147c10': '/brand/rabbi-full-ink.png',
-  '6c3006ce4cde74bfe35cfc045bdab69b': '/brand/rabbi-full-light.png',
-  'de06aa63df9b45f71b469bebce8592fc': '/brand/rabbi-mark-ink.png',
-  'a6210f70e30eb243080877597241fcf6': '/brand/rabbi-mark-light.png',
-  'c212bfa0004cefdeb7ae6330af59bd86': '/bibles/KJV.json',
-  'bc71811502b24cfd68b4a5b3d272ea87': '/bibles/ASV.json',
-  '1a5a026ec23e1bbf3c08fe41d0538194': '/bibles/BBE.json',
-  'af056fe20507b394edd37dace6344f99': '/bibles/YLT.json',
-};
+// Design asset ids → files in public/ (design/asset-map.json, exported with the designs).
+const ASSETS = JSON.parse(fs.readFileSync(path.join(designDir, 'asset-map.json'), 'utf8'));
 const mapAssets = (s) =>
   s.replace(/\/_blob\/([a-f0-9]{32})/g, (m, id) => {
     if (!ASSETS[id]) throw new Error('Unknown design asset ' + id);
@@ -46,6 +33,11 @@ const ATTR_RENAME = {
   autofocus: 'autoFocus', colspan: 'colSpan', rowspan: 'rowSpan', crossorigin: 'crossOrigin',
   'xlink:href': 'xlinkHref', 'xml:space': 'xmlSpace', spellcheck: 'spellCheck',
   enterkeyhint: 'enterKeyHint', inputmode: 'inputMode', contenteditable: 'contentEditable',
+  // Event handlers written in lowercase (as in plain HTML) → React's names.
+  onclick: 'onClick', onscroll: 'onScroll', oninput: 'onInput', onchange: 'onChange', onsubmit: 'onSubmit',
+  onkeydown: 'onKeyDown', onkeyup: 'onKeyUp', onfocus: 'onFocus', onblur: 'onBlur', onload: 'onLoad', onerror: 'onError',
+  onpointerdown: 'onPointerDown', onpointerup: 'onPointerUp', onmouseenter: 'onMouseEnter', onmouseleave: 'onMouseLeave',
+  ontouchstart: 'onTouchStart', ontouchend: 'onTouchEnd',
 };
 const BOOLEAN_ATTRS = new Set(['disabled', 'checked', 'selected', 'open', 'hidden', 'required',
   'readonly', 'readOnly', 'multiple', 'autofocus', 'autoFocus', 'novalidate', 'noValidate']);

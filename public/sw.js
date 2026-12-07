@@ -64,7 +64,8 @@ self.addEventListener('fetch', (event) => {
   // Opening the app: the newest page when online, the stored one when offline.
   // (On the app site "/" is the app; it is stored under its own address.)
   if (req.mode === 'navigate') {
-    if (url.pathname !== '/' && url.pathname !== APP_PAGE) return;
+    // The app's addresses: / (its own site), /app.html, and the /app rewrite.
+    if (url.pathname !== '/' && url.pathname !== APP_PAGE && url.pathname !== '/app' && url.pathname !== '/app/') return;
     event.respondWith((async () => {
       try {
         return await put(SHELL, url.pathname, await fetch(req));

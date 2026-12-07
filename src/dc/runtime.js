@@ -4,6 +4,8 @@ import React from 'react';
 // Base class for design logic: a React class component whose render() is
 // generated from the template and fed by renderVals().
 export class DCLogic extends React.Component {
+  // Designs without a constructor read this.state too (as on the canvas).
+  state = {};
   renderVals() {
     return {};
   }

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RHEMA · Scripture, prayer and study in one quiet place</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#414650}a:hover{color:#20232B}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+.lp-btn{box-sizing:border-box;position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;gap:12px;height:52px;padding:0 24px;border:1px solid var(--ink);border-radius:6px;color:var(--ink);font-size:16px;font-weight:700;text-decoration:none;transition:color .38s cubic-bezier(.2,.8,.2,1),border-color .38s}
+.lp-btn:before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--ink);transform:translateY(101%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.lp-btn,.lp-step,.lp-card{-webkit-tap-highlight-color:transparent}
+.lp-btn:active,.lp-btn:focus-visible{color:var(--inkInv)}.lp-btn:active:before,.lp-btn:focus-visible:before{transform:none}
+@media (hover:hover){.lp-btn:hover{color:var(--inkInv)}.lp-btn:hover:before{transform:none}.lp-btn:hover svg{transform:translateX(4px)}.lp-btn.sec:hover{color:var(--ink)}}
+.lp-btn svg{transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.lp-btn.sm{height:44px;padding:0 16px;font-size:15px}
+.lp-btn.sec{border-color:var(--lineStrong)}.lp-btn.sec:before{background:var(--surf2)}.lp-btn.sec:active,.lp-btn.sec:focus-visible{color:var(--ink)}
+.lp-btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.lp-w{display:inline-block;animation:lpW .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes lpW{from{opacity:0;filter:blur(10px);transform:translateY(.28em)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes lpUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.lp-up{animation:lpUp .8s cubic-bezier(.2,.7,.2,1) both}
+.lp-js .lp-rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.lp-js .lp-rv.in{opacity:1;transform:none}
+.lp-card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:12px;transition:background .4s cubic-bezier(.2,.8,.2,1),border-color .4s,transform .4s cubic-bezier(.2,.8,.2,1)}
+.lp-card h3{color:var(--ink);transition:color .4s}.lp-card p{color:var(--sub);transition:color .4s}
+.lp-card .ic{background:var(--tile);color:var(--ink);transition:background .4s,color .4s}
+@media (hover:hover){.lp-card:hover{background:var(--ink);border-color:var(--ink);transform:translateY(-3px)}
+.lp-card:hover h3{color:var(--inkInv)}.lp-card:hover p{color:var(--onInkSub)}
+.lp-card:hover .ic{background:var(--onInkTile);color:var(--inkInv)}}
+.lp-card:active{background:var(--ink);border-color:var(--ink)}.lp-card:active h3{color:var(--inkInv)}.lp-card:active p{color:var(--onInkSub)}.lp-card:active .ic{background:var(--onInkTile);color:var(--inkInv)}
+.lp-dots{display:none}.lp-gal{display:none}
+.lp-gal{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:4px 20px 0;scroll-padding-inline:20px;gap:14px;-webkit-overflow-scrolling:touch}.lp-gal::-webkit-scrollbar{display:none}
+.lp-slide{flex:0 0 78%;max-width:320px;scroll-snap-align:start;display:flex;flex-direction:column;gap:16px;margin:0}
+.lp-slide .ph{position:relative;border-radius:18px;background:var(--surf2);height:400px;display:flex;justify-content:center;align-items:flex-start;padding-top:22px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.lp-slide img{width:210px;height:auto;display:block;filter:drop-shadow(0 18px 26px rgba(20,22,28,.22));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.lp-slide figcaption{display:flex;flex-direction:column;gap:5px;padding:0 2px}
+
+.lp-step{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:16px 0 16px 22px;border-left:2px solid var(--line);transition:border-color .35s}
+.lp-step .st{font-size:19px;font-weight:700;letter-spacing:-.01em;color:var(--subtle);transition:color .35s}
+.lp-step .sx{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+.lp-step .sx>span{overflow:hidden;font-size:15px;line-height:1.6;color:var(--sub)}
+@media (hover:hover){.lp-step:hover .st{color:var(--sub)}}
+.lp-step.on{border-color:var(--ink)}.lp-step.on .st{color:var(--ink)}.lp-step.on .sx{grid-template-rows:1fr}
+.lp-step:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.lp-shot{position:absolute;left:50%;top:0;width:290px;height:auto;transform:translateX(-50%) translateY(14px) scale(.985);opacity:0;transition:opacity .55s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 26px 40px rgba(20,22,28,.26))}
+.lp-shot.on{opacity:1;transform:translateX(-50%)}
+.lp-steps{scrollbar-width:none}.lp-steps::-webkit-scrollbar{display:none}
+@media (max-width:760px){
+.lp-how{flex-direction:column !important;align-items:stretch !important;gap:22px !important}.lp-how>*{flex:none !important}
+.lp-steps,.lp-stage,.lp-stagewrap{display:none !important}
+.lp-gal{display:flex !important}
+.lp-dots{display:flex;justify-content:center;gap:0;margin-top:2px}
+.lp-dot{all:unset;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.lp-dot i{display:block;width:6px;height:6px;border-radius:3px;background:var(--lineStrong);transition:width .35s cubic-bezier(.2,.8,.2,1),background .35s}
+.lp-dot.on i{width:22px;background:var(--ink)}
+.lp-feats{gap:10px !important}
+.lp-card{flex-direction:row !important;align-items:flex-start;gap:16px !important;padding:18px !important;border-radius:12px}
+.lp-card .ic{width:42px !important;height:42px !important;flex:none}
+.lp-card h3{margin:0 !important;font-size:17px !important}.lp-card p{font-size:14px !important;margin-top:4px !important}
+.lp-sec{padding-top:64px !important;padding-bottom:64px !important}
+}
+@media (max-width:640px){
+.lp-hb{flex-wrap:nowrap !important;gap:10px !important}.lp-hb .lp-btn{flex:1 1 0;justify-content:center;height:50px;padding:0 12px;font-size:15px}
+.lp-links{display:none !important}
+.lp-hero{padding-top:28px !important;padding-bottom:0 !important;gap:28px !important}
+.lp-hero h1{font-size:40px !important}
+.lp-herovis{height:430px !important;margin:0 -20px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.lp-back{width:200px !important;top:44px !important;transform:translateX(-86%) rotate(-7deg) !important}
+.lp-front{width:236px !important;transform:translateX(16%) !important}
+.lp-hdr{padding:10px 16px !important}.lp-hdr img{height:24px !important}.lp-hdr .wm{font-size:16px !important}
+.lp-final .lp-btn{width:100%;justify-content:center}
+.lp-medals img{width:72px !important;height:72px !important}
+}
+@media (prefers-reduced-motion: reduce){.lp-up,.lp-w{animation:none}.lp-js .lp-rv{opacity:1;transform:none;transition:none}.lp-btn,.lp-btn:before,.lp-card,.lp-shot,.lp-step .sx{transition:none}.lp-card:hover{transform:none}html{scroll-behavior:auto}}
+</style>
+</helmet>
+<div class="{{rootCls}}" style="--ink: {{T.ink}}; --inkInv: {{T.invInk}}; --bg: {{T.bg}}; --line: {{T.line}}; --lineStrong: {{T.lineStrong}}; --surf2: {{T.surf2}}; --sub: {{T.sub}}; --subtle: {{T.subtle}}; --onInkSub: {{T.onInkSub}}; --onInkTile: {{T.onInkTile}}; min-height: 100vh; background: {{T.bg}}; color: {{T.ink}}; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow-x: clip">
+
+<header style="position: sticky; top: 0; z-index: 5; background: {{T.bar}}; border-bottom: 1px solid {{T.line}}; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px)">
+<div class="lp-hdr" style="max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#top" aria-label="RHEMA home" style="display: flex; align-items: center; min-height: 44px; text-decoration: none"><img src="{{markLogo}}" alt="" style="display: block; height: 28px; width: auto"><span class="wm" style="margin-left: 10px; font-size: 18px; font-weight: 800; letter-spacing: 0.16em; color: {{T.ink}}">RHEMA</span></a>
+<nav aria-label="Page" style="display: flex; align-items: center; gap: 8px">
+<span class="lp-links" style="display: flex; gap: 4px"><a href="#screens" style="padding: 10px 12px; font-size: 15px; font-weight: 600; text-decoration: none; color: {{T.sub}}">How it works</a><a href="#features" style="padding: 10px 12px; font-size: 15px; font-weight: 600; text-decoration: none; color: {{T.sub}}">Features</a><a href="#rabbi" style="padding: 10px 12px; font-size: 15px; font-weight: 600; text-decoration: none; color: {{T.sub}}">Rabbi</a></span>
+<a class="lp-btn sm" href="{{appUrl}}">Open RHEMA</a>
+</nav>
+</div>
+</header>
+
+<!-- Hero -->
+<section id="top" class="lp-hero" style="max-width: 1180px; margin: 0 auto; padding: clamp(40px, 7vw, 88px) 20px clamp(48px, 7vw, 96px); display: flex; flex-wrap: wrap; align-items: center; gap: clamp(36px, 6vw, 72px)">
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<span class="lp-up" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 4px; background: {{T.surf2}}; font-size: 13px; font-weight: 700; color: {{T.sub}}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{T.ok}}"></span>Free · works on any phone</span>
+<h1 aria-label="Scripture, prayer and study in one quiet place." style="margin: 0; display: flex; flex-wrap: wrap; column-gap: 0.24em; font-size: clamp(38px, 6.4vw, 66px); line-height: 1.06; font-weight: 800; letter-spacing: -0.035em"><sc-for list="{{heroWords}}" as="w" hint-placeholder-count="8"><span class="lp-w" aria-hidden="true" style="animation-delay: {{w.d}}; color: {{w.c}}">{{w.t}}</span></sc-for></h1>
+<p class="lp-up" style="animation-delay: .75s; margin: 0; max-width: 34em; font-size: clamp(17px, 1.6vw, 19px); line-height: 1.6; color: {{T.sub}}">Read the Bible in five translations, listen chapter by chapter, follow reading plans and daily devotionals, and keep your highlights and notes together.</p>
+<div class="lp-up lp-hb" style="animation-delay: .9s; display: flex; flex-wrap: wrap; gap: 12px">
+<a class="lp-btn" href="{{appUrl}}">Open RHEMA<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+<a class="lp-btn sec" href="#screens">How it works</a>
+</div>
+<span class="lp-up" style="animation-delay: 1s; font-size: 14px; line-height: 1.5; color: {{T.subtle}}">Free, and opens right in your browser. To keep it on your phone, go to <strong style="color: {{T.sub}}">Profile → Install RHEMA</strong>.</span>
+</div>
+<div class="lp-herovis" aria-hidden="true" style="flex: 1 1 380px; min-width: 0; display: flex; justify-content: center; position: relative; height: clamp(560px, 52vw, 640px)">
+<div style="position: absolute; inset: 8% 4% 4%; border-radius: 48px; background: radial-gradient(60% 60% at 50% 45%, {{T.glow}} 0%, transparent 70%)"></div>
+<img class="lp-back" src="/_blob/1423f935d36819b63f73a8b48c0458b1" alt="" style="position: absolute; left: 50%; top: 36px; width: 270px; height: auto; transform: translateX(-92%) rotate(-6deg); filter: drop-shadow(0 24px 36px rgba(20,22,28,0.26))">
+<img class="lp-front lp-up" src="/_blob/1998bef15f88ce7307fbe24aba345f6a" alt="" style="position: relative; z-index: 1; width: 300px; height: auto; align-self: flex-start; transform: translateX(20%); filter: drop-shadow(0 30px 44px rgba(20,22,28,0.3)); animation-delay: .35s">
+</div>
+</section>
+
+<!-- Verse band -->
+<section aria-label="Psalm 119:105" style="background: {{T.band}}; color: {{T.bandInk}}">
+<div data-rv="verse" class="lp-rv {{rv.verse}}" style="max-width: 900px; margin: 0 auto; padding: clamp(48px, 7vw, 80px) 20px; text-align: center; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-family: Newsreader, Georgia, serif; font-style: italic; font-size: clamp(26px, 3.6vw, 40px); line-height: 1.3">“Thy word is a lamp unto my feet, and a light unto my path.”</p>
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: {{T.bandSub}}">Psalm 119:105 · KJV</span>
+</div>
+</section>
+
+<!-- How it works -->
+<section id="screens" class="lp-sec" style="padding: clamp(64px, 8vw, 112px) 0 clamp(56px, 7vw, 96px)">
+<div style="max-width: 1180px; margin: 0 auto; padding: 0 20px; display: flex; flex-direction: column; gap: 44px">
+<div data-rv="howHead" class="lp-rv {{rv.howHead}}" style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: {{T.subtle}}">How RHEMA works</span>
+<h2 style="margin: 0; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.08; font-weight: 800; letter-spacing: -0.025em; text-wrap: balance">Made for reading, not scrolling</h2>
+<p style="margin: 0; max-width: 36em; font-size: 17px; line-height: 1.6; color: {{T.sub}}">A calm reader with a clear page, a gentle home screen, and every tool a tap away.</p>
+</div>
+<div data-rv="how" class="lp-how lp-rv {{rv.how}}" style="display: flex; align-items: center; gap: clamp(32px, 6vw, 88px)">
+<div class="lp-steps" role="tablist" aria-label="How RHEMA works" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 0">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<button class="{{s.cls}}" role="tab" aria-selected="{{s.sel}}" onclick="{{s.go}}"><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: {{T.subtle}}">{{s.num}}</span><span class="st">{{s.title}}</span><span class="sx"><span>{{s.text}}</span></span></button>
+</sc-for>
+</div>
+<div class="lp-stagewrap" style="flex: 1 1 0; min-width: 0; width: 100%; display: flex; flex-direction: column">
+<div class="lp-stage" aria-live="polite" style="position: relative; height: 640px; width: 100%">
+<div aria-hidden="true" style="position: absolute; inset: 6% 8% 2%; border-radius: 28px; background: radial-gradient(60% 55% at 50% 45%, {{T.glow}} 0%, transparent 72%)"></div>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<img class="{{s.shotCls}}" src="{{s.src}}" alt="{{s.alt}}" aria-hidden="{{s.hide}}">
+</sc-for>
+</div>
+</div>
+<div class="lp-gal" onscroll="{{galScroll}}" aria-label="RHEMA screens">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<figure class="lp-slide"><div class="ph"><img src="{{s.src}}" alt="{{s.alt}}" loading="lazy"></div><figcaption><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: {{T.subtle}}">{{s.num}}</span><span style="font-size: 18px; font-weight: 800; letter-spacing: -0.01em">{{s.title}}</span><span style="font-size: 14px; line-height: 1.55; color: {{T.sub}}">{{s.text}}</span></figcaption></figure>
+</sc-for>
+</div>
+<div class="lp-dots"><sc-for list="{{steps}}" as="s" hint-placeholder-count="5"><button class="{{s.dotCls}}" aria-label="{{s.title}}" onclick="{{s.slide}}"><i></i></button></sc-for></div>
+</div>
+</div>
+</section>
+
+<!-- Features -->
+<section id="features" style="background: {{T.surf}}; border-top: 1px solid {{T.line}}; border-bottom: 1px solid {{T.line}}">
+<div class="lp-sec" style="max-width: 1180px; margin: 0 auto; padding: clamp(64px, 8vw, 104px) 20px; display: flex; flex-direction: column; gap: 32px">
+<div data-rv="featHead" class="lp-rv {{rv.featHead}}" style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: {{T.subtle}}">Features</span>
+<h2 style="margin: 0; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.08; font-weight: 800; letter-spacing: -0.025em; text-wrap: balance">Everything you need to stay in the Word</h2>
+</div>
+<div data-rv="feat" class="lp-feats lp-rv {{rv.feat}}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px">
+<sc-for list="{{features}}" as="f" hint-placeholder-count="6">
+<div class="lp-card" style="--tile: {{f.tint}}">
+<span class="ic" style="flex: none; width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><sc-for list="{{f.paths}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></svg></span>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0"><h3 style="margin: 4px 0 0; font-size: 19px; font-weight: 800; letter-spacing: -0.01em">{{f.title}}</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">{{f.text}}</p></div>
+</div>
+</sc-for>
+</div>
+<div data-rv="medals" class="lp-rv {{rv.medals}}" style="border-radius: 14px; background: {{T.bg}}; border: 1px solid {{T.line}}; padding: clamp(20px, 3vw, 32px); display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+<div class="lp-medals" style="display: flex; gap: 6px; flex-shrink: 0"><img src="{{medalA}}" alt="" width="84" height="84" style="display: block; width: 84px; height: 84px; filter: drop-shadow(0 8px 12px rgba(20,22,28,0.2))"><img src="{{medalB}}" alt="" width="84" height="84" style="display: block; width: 84px; height: 84px; filter: drop-shadow(0 8px 12px rgba(20,22,28,0.2))"><img src="{{medalC}}" alt="" width="84" height="84" style="display: block; width: 84px; height: 84px; filter: drop-shadow(0 8px 12px rgba(20,22,28,0.2))"></div>
+<div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.01em">Streaks and badges that keep you going</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: {{T.sub}}">Mark each chapter as read to grow your streak, and earn Bronze, Silver and Gold medals as you read, pray and finish plans.</p></div>
+</div>
+</div>
+</section>
+
+<!-- Rabbi -->
+<section id="rabbi" style="background: #1B1E25; color: #EEEFF1">
+<div style="max-width: 1180px; margin: 0 auto; padding: clamp(64px, 8vw, 104px) 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 40px">
+<div data-rv="rabbi" class="lp-rv {{rv.rabbi}}" style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 18px">
+<img src="{{rabbiLogo}}" alt="Rabbi" style="display: block; height: 44px; width: auto; align-self: flex-start">
+<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 4px; background: rgba(255,255,255,0.1); font-size: 13px; font-weight: 700"><span style="width: 7px; height: 7px; border-radius: 4px; background: #EEEFF1"></span>Coming soon</span>
+<h2 style="margin: 0; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.08; font-weight: 800; letter-spacing: -0.025em; text-wrap: balance">A study companion for the passage you’re reading</h2>
+<p style="margin: 0; max-width: 34em; font-size: 17px; line-height: 1.6; color: #B8BDC5">Rabbi will answer your questions about the chapter in front of you and always point you back to the Bible. It’s on its way in a future update.</p>
+</div>
+<div data-rv="chat" class="lp-rv {{rv.chat}}" aria-hidden="true" style="transition-delay: .15s; flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px; max-width: 460px">
+<div style="align-self: flex-end; max-width: 80%; border-radius: 20px 20px 6px 20px; background: #EEEFF1; color: #20232B; padding: 14px 16px; font-size: 15px; line-height: 1.5">What does “born again” mean in John 3?</div>
+<div style="align-self: flex-start; max-width: 88%; border-radius: 20px 20px 20px 6px; background: #2A2E37; padding: 14px 16px; font-size: 15px; line-height: 1.55; color: #DCDFE4">Jesus tells Nicodemus that entering God’s kingdom needs a new birth “of water and of the Spirit” (John 3:5). Read verses 3 to 8 together…</div>
+<span style="align-self: flex-start; font-size: 12px; color: #9298A2">Example of how Rabbi will respond</span>
+</div>
+</div>
+</section>
+
+<!-- Final call -->
+<section data-rv="final" class="lp-final lp-rv {{rv.final}}" style="max-width: 1180px; margin: 0 auto; padding: clamp(64px, 9vw, 112px) 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px">
+<img src="{{markLogo}}" alt="" style="display: block; height: 44px; width: auto">
+<h2 style="margin: 0; font-size: clamp(30px, 4.6vw, 48px); line-height: 1.08; font-weight: 800; letter-spacing: -0.025em; text-wrap: balance">Open your Bible today</h2>
+<p style="margin: 0; max-width: 30em; font-size: 17px; line-height: 1.6; color: {{T.sub}}">Free to use, with no app store needed. Open RHEMA, then install it from your Profile.</p>
+<a class="lp-btn" href="{{appUrl}}">Open RHEMA<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+</section>
+
+<footer style="border-top: 1px solid {{T.line}}">
+<div style="max-width: 1180px; margin: 0 auto; padding: 28px 20px 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<span style="display: flex; align-items: center; gap: 12px"><img src="{{markLogo}}" alt="RHEMA" style="display: block; height: 22px; width: auto"><span style="font-size: 13px; color: {{T.subtle}}">© 2026 RHEMA · rhema-app.online</span></span>
+<span style="font-size: 13px; line-height: 1.5; color: {{T.subtle}}">Scripture: KJV, ASV, BBE, YLT and WEB, all in the public domain.</span>
+<a class="lp-btn sec sm" href="#top" aria-label="Back to top" style="height: 44px">Back to top<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></a>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":4200}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    const root = this.base && this.base.nodeType === 1 ? this.base : document;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) { this.setState({ js: false }); return; }
+    const seen = {};
+    this.io = new IntersectionObserver((ents) => {
+      let changed = false;
+      ents.forEach((e) => { if (e.isIntersecting) { const k = e.target.getAttribute('data-rv'); if (k && !seen[k]) { seen[k] = true; changed = true; } this.io.unobserve(e.target); } });
+      if (changed) this.setState({ seen: Object.assign({}, seen) });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    root.querySelectorAll('[data-rv]').forEach((el) => this.io.observe(el));
+    this.setState({ js: true });
+  }
+  componentWillUnmount() { try { this.io && this.io.disconnect(); } catch (e) {} }
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const T = dark
+      ? { bg: '#1B1E25', bar: 'rgba(27,30,37,0.86)', surf: '#22252D', surf2: '#2C3038', ink: '#EEEFF1', sub: '#B8BDC5', subtle: '#9298A2', line: '#30343D', lineStrong: '#454B56', inv: '#EEEFF1', invInk: '#1B1E25', ok: '#85B896', onInkSub: '#414650', onInkTile: 'rgba(27,30,37,0.10)', glow: 'rgba(146,152,162,0.22)', band: '#2C3038', bandInk: '#EEEFF1', bandSub: '#9298A2' }
+      : { bg: '#FAFAFB', bar: 'rgba(250,250,251,0.86)', surf: '#FFFFFF', surf2: '#ECEDEF', ink: '#20232B', sub: '#414650', subtle: '#686E79', line: '#E5E7EB', lineStrong: '#D2D5DA', inv: '#20232B', invInk: '#FAFAFB', ok: '#3E7A57', onInkSub: '#B8BDC5', onInkTile: 'rgba(238,239,241,0.12)', glow: 'rgba(146,152,162,0.30)', band: '#20232B', bandInk: '#F4F5F7', bandSub: '#9298A2' };
+    const tint = dark ? ['rgba(146,152,162,0.22)', 'rgba(116,158,126,0.24)', 'rgba(104,142,196,0.24)', 'rgba(196,124,138,0.22)'] : ['rgba(146,152,162,0.26)', 'rgba(116,158,126,0.26)', 'rgba(104,142,196,0.24)', 'rgba(196,124,138,0.22)'];
+    const P = {
+      book: ['M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20', 'M12 5.5v8', 'M9 8.5h6'],
+      head: ['M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3'],
+      cal: ['M8 2v4', 'M16 2v4', 'M3 10h18', 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'm9 16 2 2 4-4'],
+      sun: ['M12 3v2', 'M12 19v2', 'm5.6 5.6 1.4 1.4', 'm17 17 1.4 1.4', 'M3 12h2', 'M19 12h2', 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8'],
+      pen: ['M12 20h9', 'M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.51l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z'],
+      music: ['M9 18V5l12-2v13', 'M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6', 'M18 13a3 3 0 1 0 0 6a3 3 0 1 0 0-6']
+    };
+    const features = [
+      ['book', 'Five Bible translations', 'KJV, ASV, BBE, YLT and the World English Bible, with clear type, adjustable size and verse-by-verse layout.'],
+      ['head', 'Audio Bible', 'Listen to any chapter. The page follows along, and you can set the speed or keep going to the next chapter.'],
+      ['cal', 'Reading plans', 'Guided journeys through Scripture, plus seasonal plans for Advent, the New Year and Easter.'],
+      ['sun', 'Daily devotionals', 'Short reflections with the verse shown in your own translation, and the Verse of the Day on your home screen.'],
+      ['pen', 'Highlights and notes', 'Highlight in soft colours, bookmark, write notes and keep everything organised in your Library.'],
+      ['music', 'Focus and prayer', 'Calm background sounds while you read, and a quiet prayer mode that keeps distractions away.']
+    ].map(([ic, title, text], i) => ({ title, text, paths: P[ic], tint: tint[i % 4] }));
+    const step = this.state.step ?? 0;
+    const steps = [
+      ['/_blob/1998bef15f88ce7307fbe24aba345f6a', 'Start with today', 'Your streak, today’s reading plan and the Verse of the Day, all on one calm home screen.', 'RHEMA home screen'],
+      ['/_blob/f7ea36d605edfaf0fa143e5b2dd04108', 'Read and listen', 'A clear page in five translations. Tap Listen and the page follows along.', 'RHEMA Bible reader showing John 3'],
+      ['/_blob/f1b4c10beb46e268e2e041693f458481', 'Go deeper', 'Daily devotionals, reading plans and verses on peace, hope and more.', 'RHEMA Discover screen'],
+      ['/_blob/e6fa6c3047c049197dd7119f70c0ab9b', 'Keep your streak', 'Mark chapters as read, grow your streak and earn medals along the way.', 'RHEMA profile with streak and badges'],
+      ['/_blob/1423f935d36819b63f73a8b48c0458b1', 'Read at night', 'Dark mode is easy on the eyes for late-night reading.', 'RHEMA Bible reader in dark mode']
+    ].map(([src, title, text, alt], i) => ({
+      src, title, text, alt, num: '0' + (i + 1),
+      cls: 'lp-step' + (i === step ? ' on' : ''), sel: i === step ? 'true' : 'false',
+      shotCls: 'lp-shot' + (i === step ? ' on' : ''), dotCls: 'lp-dot' + (i === step ? ' on' : ''), hide: i === step ? 'false' : 'true',
+      go: () => this.setState({ step: i }),
+      slide: (e) => { const g = e.currentTarget.closest('.lp-how').querySelector('.lp-gal'); const c = g && g.children[i]; if (c) g.scrollTo({ left: c.offsetLeft - g.children[0].offsetLeft, behavior: 'smooth' }); }
+    }));
+    const galScroll = (e) => { const g = e.currentTarget, c = g.children[0]; if (!c) return; const w = c.offsetWidth + 14; const n = Math.max(0, Math.min(steps.length - 1, Math.round(g.scrollLeft / w))); if (n !== step) this.setState({ step: n }); };
+    const js = this.state.js === true;
+    const seen = this.state.seen || {};
+    const rv = {};
+    ['verse', 'howHead', 'how', 'featHead', 'feat', 'medals', 'rabbi', 'chat', 'final'].forEach((k) => { rv[k] = seen[k] ? 'in' : ''; });
+    const words = 'Scripture, prayer and study in one quiet place.'.split(' ');
+    const heroWords = words.map((t, i) => ({ t, d: (0.08 + i * 0.075).toFixed(3) + 's', c: (t === 'quiet' || t === 'place.') ? T.subtle : 'inherit' }));
+    return {
+      T, features, steps, rv, heroWords, galScroll, rootCls: js ? 'lp-js' : '',
+      appUrl: this.props.appUrl || '/app',
+      markLogo: dark ? '/_blob/0c81498900ac92a9b4f4c698beebce0c' : '/_blob/1dd8d4c45bd4291fc78fcb0e8941f7e1',
+      fullLogo: dark ? '/_blob/2ccf5862f15feaf65def46ebc8714eef' : '/_blob/7c4b9272abf0536fce40f43b78f9cfca',
+      rabbiLogo: '/_blob/6c3006ce4cde74bfe35cfc045bdab69b',
+      medalA: '/_blob/2e52000ad2ceb648139cb6adac6b8e3f', medalB: '/_blob/006ebf9ec3336db170f2da796382445e', medalC: '/_blob/24cde96ff069b231c1e2374790038a86'
+    };
+  }
+}
+</script>
+</body>
+</html>
