@@ -84,9 +84,9 @@ function installableApp() {
 }
 
 // Where the website's "Open RHEMA" buttons go. The website is its own Vercel
-// project, so it links to the app's address; set VITE_APP_URL there once the
-// app has its own domain. Builds that include the app link to /app.html.
-const APP_URL = process.env.VITE_APP_URL || (SITE === 'site' ? 'https://rhema-jade.vercel.app/' : '/app.html');
+// project, so it links to the app's own address (app.rhema-app.online);
+// VITE_APP_URL overrides it. Builds that include the app link to /app.html.
+const APP_URL = process.env.VITE_APP_URL || (SITE === 'site' ? 'https://app.rhema-app.online/' : '/app.html');
 
 export default defineConfig(({ mode }) => ({
   define: { 'import.meta.env.VITE_APP_URL': JSON.stringify(APP_URL) },

@@ -10,8 +10,8 @@ security) and replaces its single-site hosting assumption.
 | --- | --- |
 | Experiences | Three separate sites: **website** (landing page), **app** (installable PWA), **admin** (private dashboard) |
 | Code | One repository. A build setting (`RHEMA_SITE`) builds one site at a time; `design/` stays the source of truth for every screen |
-| Hosting | One Vercel project per site, all connected to the same GitHub repository. The existing project (`rhema-jade.vercel.app`) is the **app** |
-| Addresses | `<domain>` website, `app.<domain>` app, `admin.<domain>` admin. **No domain owned yet**: until then each site uses its own `*.vercel.app` address. `rhema.com` is not available to RHEMA; a domain must be chosen and bought |
+| Hosting | One Vercel project per site, all connected to the same GitHub repository (7 December 2026: the old `rhema` and `rhema-admin` projects are replaced by three new ones) |
+| Addresses | Domain **rhema-app.online** (bought): `rhema-app.online` website, `app.rhema-app.online` app, `admin.rhema-app.online` admin |
 | Backend | One Supabase backend shared by all three sites; permissions enforced in the database. A clean production Supabase project (Ireland) is still recommended before the public launch |
 | Sign-up | Standard sign-up with an emailed one-time code (approved separately); guests stay independent |
 
@@ -67,3 +67,16 @@ project keeps working unchanged.
 8. Domain go-live, branded email, production Supabase project.
 9. Content management (Phase 3), analytics (Phase 4), settings.
 10. Pre-launch checklist, public launch.
+
+## Vercel projects (one per site)
+
+| Project | `RHEMA_SITE` | Domain | Other settings |
+| --- | --- | --- | --- |
+| Website | `site` | `rhema-app.online` (and `www.`) | none needed (links to `https://app.rhema-app.online`) |
+| App | `app` | `app.rhema-app.online` | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` |
+| Admin | `admin` | `admin.rhema-app.online` | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` |
+
+All three: framework Vite, build `npm run build`, output `dist`, Node 24.
+Supabase (Authentication → URL Configuration): Site URL
+`https://app.rhema-app.online`; redirect URLs `https://app.rhema-app.online/**`
+and `https://admin.rhema-app.online/**`.
