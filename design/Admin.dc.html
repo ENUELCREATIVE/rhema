@@ -507,14 +507,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 <!-- ================= ENGAGEMENT ================= -->
 <sc-if value="{{vEngagement}}" hint-placeholder-val="{{ false }}">
-<sc-if value="{{noUsage}}" hint-placeholder-val="{{ false }}"><section style="{{card}}"><h2 style="{{h2}}">No data yet</h2><p style="margin: 0; font-size: 14px; line-height: 1.55; color: {{T.sub}}">{{noUsageText}}</p></section></sc-if>
-<sc-if value="{{showUsage}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{engNone}}" hint-placeholder-val="{{ false }}"><section style="{{card}}"><h2 style="{{h2}}">No data yet</h2><p style="margin: 0; font-size: 14px; line-height: 1.55; color: {{T.sub}}">{{engNoneText}}</p></section></sc-if>
+<sc-if value="{{engShow}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{engNote}}" hint-placeholder-val="{{ false }}"><section style="{{card}}"><p style="margin: 0; font-size: 14px; line-height: 1.55; color: {{T.sub}}">{{engNote}}</p></section></sc-if>
 <div class="ad-in" style="border-radius: 14px; background: {{T.surf2}}; padding: 12px 16px; font-size: 13px; line-height: 1.5; color: {{T.sub}}"><strong style="color: {{T.ink}}">How reading is counted:</strong> a chapter counts as read when the reader taps <strong style="color: {{T.ink}}">Mark as read</strong> at the end of it. Streaks, plan progress and reading badges follow that action.</div>
 <div class="ad-in" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px">
 <sc-for list="{{eKpis}}" as="k" hint-placeholder-count="6"><div style="{{kpiCard}}"><span style="font-size: 13px; color: {{T.sub}}; font-weight: 600">{{k.label}}</span><span style="font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums">{{k.value}}</span><span style="font-size: 12px; color: {{T.sub}}">{{k.note}}</span></div></sc-for>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px">
-<section style="{{card}}"><div style="display: flex; justify-content: space-between; align-items: center"><h2 style="{{h2}}">Chapters marked as read per day</h2><span style="font-size: 12px; color: {{T.sub}}">{{chTotal}} in range</span></div><sc-if value="{{showUsage}}" hint-placeholder-val="{{ true }}"><dc-import name="Chart" kind="bar" data="{{chChart}}" hint-size="100%,232px"></dc-import></sc-if><sc-if value="{{noUsage}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; line-height: 1.55; color: {{T.sub}}">Not tracked yet. RHEMA doesn’t record chapters marked as read yet.</p></sc-if></section>
+<section style="{{card}}"><div style="display: flex; justify-content: space-between; align-items: center"><h2 style="{{h2}}">Chapters marked as read per day</h2><span style="font-size: 12px; color: {{T.sub}}">{{chTotal}} in range</span></div><sc-if value="{{engShow}}" hint-placeholder-val="{{ true }}"><dc-import name="Chart" kind="bar" data="{{chChart}}" hint-size="100%,232px"></dc-import></sc-if><sc-if value="{{engNone}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; line-height: 1.55; color: {{T.sub}}">Not tracked yet. RHEMA doesn’t record chapters marked as read yet.</p></sc-if></section>
 <section style="{{card}}"><div style="display: flex; justify-content: space-between; align-items: center"><h2 style="{{h2}}">Current streaks</h2><span style="font-size: 12px; color: {{T.sub}}">Active users by streak length</span></div><dc-import name="Chart" kind="hbar" data="{{streakChart}}" hint-size="100%,232px"></dc-import></section>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px">
@@ -1123,6 +1124,16 @@ class Component extends DCLogic {
     this.contentBase = contentMap(adminToContent({ ...this.state, ...c }));
     this.setState({ ...c, postCats: ['Devotionals', 'Teachings'], dirty: 0, contentErr: '', postSel: null, postDel: false, topicSel: null, topicDel: false });
   }
+  // Engagement totals for 7, 30 and 90 days (Owner, Admin or Analyst).
+  async loadEng() {
+    const A = this.props.services && this.props.services.admin;
+    if (!A || !A.engagement || !['owner', 'admin', 'analyst'].includes(this.state.role)) return;
+    const out = {}; let err = '';
+    await Promise.all([7, 30, 90].map(async (d) => { let r; try { r = await A.engagement(d); } catch (e) { r = { ok: false, message: 'No connection.' }; } if (r.ok) out[d] = r.data; else err = r.message || 'Try again.'; }));
+    if (!this.dataTimer) return;
+    if (Object.keys(out).length) this.E = out;
+    this.setState({ engErr: Object.keys(out).length ? '' : 'Couldn’t load engagement. ' + err, engAt: Date.now() });
+  }
   async loadLog() {
     const A = this.props.services && this.props.services.admin;
     if (!A || !A.auditLog || (this.state.role !== 'owner' && this.state.role !== 'admin')) return;
@@ -1149,6 +1160,7 @@ class Component extends DCLogic {
   stopData() {
     if (this.dataTimer) { clearInterval(this.dataTimer); this.dataTimer = null; }
     if (this.onFocus) { window.removeEventListener('focus', this.onFocus); this.onFocus = null; }
+    this.E = null;
     if (this.state.loaded) { this.D = buildLive(null); this.setState({ loaded: false, dataErr: '', dataAt: null, userId: null, view: 'overview', overrides: {} }); }
   }
   async loadData() {
@@ -1157,7 +1169,7 @@ class Component extends DCLogic {
     this.loading = true; this.setState({ dataBusy: true });
     let r;
     try { r = await A.dashboard(180); } catch (e) { r = { ok: false, message: 'No connection. Check your internet and try again.' }; }
-    this.loadLog();
+    this.loadLog(); this.loadEng();
     this.loading = false;
     if (!this.dataTimer) return; // signed out meanwhile
     if (r.ok) {
@@ -1447,6 +1459,29 @@ class Component extends DCLogic {
     const buckets = [['1–2 days', 1, 2], ['3–6 days', 3, 6], ['7–13 days', 7, 13], ['14–29 days', 14, 29], ['30+ days', 30, 1e9]];
     const streakChart = { points: buckets.map(([x, a, b]) => ({ x, y: users.filter((u) => u.cur >= a && u.cur <= b).length })), unit: 'readers', theme: s.theme };
     const topicChart = { points: topicTaps.slice().sort((a, b) => b.n - a.n).slice(0, 6).map((x) => ({ x: (s.topics.find((t) => t.id === x.id) || { name: x.id }).name, y: x.n })), unit: 'taps', theme: s.theme };
+    const EG = LIVE && this.E ? this.E[R] : null;
+    let eLive = null;
+    if (EG) {
+      const z = (n) => String(n).padStart(2, '0'), keyOf = (ago) => { const d = dateOf(ago); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+      const by = {}; (EG.series || []).forEach((p) => { by[p.day] = p; });
+      const arr = (f) => Array.from({ length: R }, (_, i) => { const p = by[keyOf(i)]; return p ? f(p) : 0; });
+      const t = EG.totals || {}, n = (k) => Number(t[k]) || 0, st = EG.streaks || {};
+      const chA = arr((p) => p.chapters), prA = arr((p) => p.prayer_min), auA = arr((p) => Math.round(p.audio_sec / 60));
+      const none = (label) => [{ x: label, y: 0 }];
+      const tp = (EG.topics || []).slice(0, 6).map((x) => ({ x: (s.topics.find((c) => c.id === x.id) || { name: x.id }).name, y: x.n }));
+      const bk = (EG.books || []).map((x) => ({ x: BOOKNAMES[x.book] || 'Book ' + (x.book + 1), y: x.n }));
+      const any = ['chapters', 'plan_days', 'badges', 'listens', 'audio_sec', 'prayers', 'topics', 'votd'].some((k) => n(k) > 0);
+      eLive = {
+        eKpis: [['Chapters marked read', fmt(n('chapters')), fmt(n('readers')) + (n('readers') === 1 ? ' reader' : ' readers')], ['Plan days ticked', fmt(n('plan_days')), 'Automatically, from marked chapters'], ['Badge unlocks', fmt(n('badges')), 'All tiers'],
+          ['Listen taps', fmt(n('listens')), 'Audio Bible button in the reader'], ['Topic taps', fmt(n('topics')), 'Discover topic tiles'], ['Verse of the Day', fmt(n('votd')), 'Shares and saves']].map(([label, value, note]) => ({ label, value, note })),
+        streakChart: { points: buckets.map(([x], i) => ({ x, y: Number(st[['1-2', '3-6', '7-13', '14-29', '30+'][i]]) || 0 })), unit: 'readers', theme: s.theme },
+        topicChart: { points: tp.length ? tp : none('No topic taps yet'), unit: 'taps', theme: s.theme },
+        booksChart: { points: bk.length ? bk : none('No chapters marked yet'), unit: 'chapters', theme: s.theme },
+        chChart: chart(chA, 'chapters'), chTotal: fmt(n('chapters')),
+        prChart: chart(prA, 'minutes'), prTotal: fmt(n('prayers')), audChart: chart(auA, 'minutes'), auTotal: (n('audio_sec') / 3600).toFixed(n('audio_sec') >= 36000 ? 0 : 1),
+        engNote: any ? '' : 'No activity has been counted in this range yet. Counts started on 9 Dec 2026; they appear here as people read, pray, listen and tap topics in the app (sent within a few seconds, or when they’re back online).',
+      };
+    }
     const bookVals = BOOKS.map((b, i) => ({ x: b, y: Math.round(chR * [0.17, 0.14, 0.1, 0.08, 0.07, 0.06, 0.05, 0.045][i]) }));
 
     // ---------- analytics ----------
@@ -1673,6 +1708,7 @@ class Component extends DCLogic {
       seasonCards, planRows: planRows.slice().sort((a, b) => b.st - a.st), vd, artGroups,
       bKpis, badgeRows, be, hasBadgeSel: !!BS, newBadge, bUnlockChart: chart(unlockDay, 'unlocks'), bUnlockTotal: fmt(sum(unlockDay, 0, R)), bTopChart: { points: most.slice(0, 6).map((i) => ({ x: s.badges[i].name, y: holders[i] })), unit: 'holders', theme: s.theme },
       eKpis, streakChart, topicChart, booksChart: { points: bookVals, unit: 'chapters', theme: s.theme },
+      engShow: !LIVE || !!eLive, engNone: LIVE && !eLive, engNote: '', engNoneText: s.engErr || 'Loading engagement…',
       prChart: chart(D.prM, 'minutes'), prTotal: fmt(sum(D.prS, 0, R)), audChart: chart(D.audM, 'minutes'), auTotal: fmt(sum(D.audM, 0, R) / 60),
       auMultiples: [['Daily active users', D.dau, avg(D.dau, 0, 1)], ['Weekly active users', D.wau, D.wau[0]], ['Monthly active users', D.mau, D.mau[0]]].map(([label, arr, now]) => ({ label, now: fmt(now), chart: chart(arr, 'users', { compact: true }) })),
       retCols, retRows, seasonPerf, trChart: { points: ['KJV', 'BBE', 'WEB', 'ASV', 'YLT'].map((k) => ({ x: k, y: trCount[k] || 0 })), unit: 'active users', theme: s.theme },
@@ -1700,7 +1736,9 @@ class Component extends DCLogic {
       defTr: s.defTr, setDefTr: (e) => { const id = e.target.value; this.edit({ defTr: id, trOn: { ...s.trOn, [id]: true } }); }, defSize: s.defSize, setDefSize: (e) => this.edit({ defSize: e.target.value }), defTheme: s.defTheme, setDefTheme: (e) => this.edit({ defTheme: e.target.value }),
       team: [['Emmanuel A.', 'owner@rhema.app', 'Owner'], ['Content team', 'editor@rhema.app', 'Content editor'], ['Media desk', 'media@rhema.app', 'Media manager'], ['Insights', 'analyst@rhema.app', 'Analyst']].map(([name, email, role]) => ({ name, email, role, ini: ini(name), av: av(34), chip: pill(T.subtle) })),
       hasToast: !!s.toast, toast: s.toast,
-      logoMark: '/_blob/0c81498900ac92a9b4f4c698beebce0c'
+      logoMark: '/_blob/0c81498900ac92a9b4f4c698beebce0c',
+      // Live engagement totals replace the sample figures once loaded.
+      ...(eLive || {})
     };
   }
 }

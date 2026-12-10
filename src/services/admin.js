@@ -140,6 +140,15 @@ export function createAdmin(client) {
       return { ok: true, users: data || [] };
     },
 
+    // ---- Engagement totals (Owner, Admin or Analyst + two-step sign-in) ----
+    // Per-day series and totals of counts the app reports; no per-user rows.
+    async engagement(days = 30) {
+      if (state.stage !== 'ready') return { ok: false, message: 'Sign in first.' };
+      const { data, error } = await api.rpc('admin_engagement', { p_days: days });
+      if (error) return { ok: false, message: String(error.message || '').includes('mfa_required') ? 'Your two-step sign-in expired. Sign in again.' : explain(error) };
+      return { ok: true, data };
+    },
+
     // ---- Content (Owner, Admin or Editor + two-step sign-in) ----
     // Everything, drafts included: [{ kind, id, data, published, position }].
     async contentList() {

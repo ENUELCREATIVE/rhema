@@ -13,6 +13,7 @@ import { createAuth } from './auth.js';
 import { detectPlatform } from './platform.js';
 import { createInstall } from './install.js';
 import { createContent } from './content.js';
+import { createUsage } from './usage.js';
 
 // Runs the read-only connection check once per page load and records the
 // result as <html data-backend="connected | unavailable | not-configured">,
@@ -40,5 +41,7 @@ export function createServices() {
     notify,
     // Content published from the Admin; the app keeps its built-in content until it arrives.
     content: createContent(supabase),
+    // Counts for the Admin's Engagement screen (never what was read or written).
+    usage: createUsage(supabase),
   };
 }

@@ -566,7 +566,10 @@ try {
 
     await aside.locator('button', { hasText: 'Engagement' }).click();
     await page.waitForTimeout(300);
-    check('admin live: Engagement says "No data yet" instead of sample charts', (await main.locator('text=No data yet').count()) === 1 && (await main.locator('text=Chapters marked as read per day').count()) === 0);
+    await page.waitForTimeout(600);
+    { const txt = await main.innerText();
+      check('admin live: Engagement shows the database totals', (await main.locator('text=No data yet').count()) === 0 && txt.includes('Chapters marked as read per day') && /Chapters marked read\s*7\b/.test(txt) && txt.includes('2 readers') && /Topic taps\s*5\b/.test(txt));
+      check('admin live: Engagement charts use real topic and book names', txt.includes('Most-read books') && (await main.locator('text=John').count()) >= 1 && (await main.locator('text=Psalms').count()) >= 1); }
     // Screens with no backend yet say so instead of showing sample data.
     for (const [nav, title] of [['Recycle bin', 'The recycle bin isn’t connected yet']]) {
       await aside.locator('button', { hasText: nav }).click();

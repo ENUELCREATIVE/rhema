@@ -1894,7 +1894,7 @@ class Component extends DCLogic {
     this.visf = () => { if (!document.hidden && this.actx && this.fs && this.actx.state !== 'running') { try { this.actx.resume(); } catch (e) {} } const p = this.state.prayer; if (document.hidden && p && p.phase === 'run') this.setState({ prayer: { ...p, away: (p.away || 0) + 1 } }); };
     try { document.addEventListener('visibilitychange', this.visf); } catch (e) {}
     this.flushSave = () => { if (this.saveT) { clearTimeout(this.saveT); this.persist(); } };
-    this.flushOnHide = () => { if (document.hidden) this.flushSave(); };
+    this.flushOnHide = () => { if (document.hidden) { this.auClock(true); this.flushSave(); } };
     try { window.addEventListener('pagehide', this.flushSave); document.addEventListener('visibilitychange', this.flushOnHide); } catch (e) {}
     this.nt = setInterval(() => this.notifCheck(), 20000);
     this.tick = setInterval(() => {
@@ -1907,7 +1907,7 @@ class Component extends DCLogic {
       if (Object.keys(up).length) this.setState(up);
     }, 1000);
   }
-  componentWillUnmount() { try { if (this.tAudio) this.tAudio.pause(); } catch (e) {} { const S = this.svc(); if (S && S.nav) S.nav.detach(); } if (this.authOff) this.authOff(); if (this.instOff) this.instOff(); if (this.contentOff) this.contentOff(); if (this.flushSave) { this.flushSave(); try { window.removeEventListener('pagehide', this.flushSave); document.removeEventListener('visibilitychange', this.flushOnHide); } catch (e) {} } clearTimeout(this.spT); clearTimeout(this.spT2); clearInterval(this.nt); try { document.removeEventListener('visibilitychange', this.visf); window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.fsStop(true); clearInterval(this.rot); clearInterval(this.tick); clearTimeout(this.tt); clearTimeout(this.rt); clearTimeout(this.ft); }
+  componentWillUnmount() { this.auClock(true); try { if (this.tAudio) this.tAudio.pause(); } catch (e) {} { const S = this.svc(); if (S && S.nav) S.nav.detach(); } if (this.authOff) this.authOff(); if (this.instOff) this.instOff(); if (this.contentOff) this.contentOff(); if (this.flushSave) { this.flushSave(); try { window.removeEventListener('pagehide', this.flushSave); document.removeEventListener('visibilitychange', this.flushOnHide); } catch (e) {} } clearTimeout(this.spT); clearTimeout(this.spT2); clearInterval(this.nt); try { document.removeEventListener('visibilitychange', this.visf); window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.fsStop(true); clearInterval(this.rot); clearInterval(this.tick); clearTimeout(this.tt); clearTimeout(this.rt); clearTimeout(this.ft); }
   placeMenu() {
     const s = this.state, scr = this.screenEl || this.screenRef.current || document.querySelector('[data-screen]'), rd = this.readEl || this.readRef.current || document.querySelector('[data-reader]');
     if (!s.sel || !scr || !rd) { if (s.menu) this.setState({ menu: null }); return; }
@@ -1935,9 +1935,10 @@ class Component extends DCLogic {
     const dk = JSON.stringify(this.state.dv || null); if (dk !== this.lastDv) { this.lastDv = dk; const de = this.discRef.current || document.querySelector('[data-disc]'); if (de) de.scrollTop = 0; }
     const lk = JSON.stringify(this.state.lv || null); if (lk !== this.lastLv) { this.lastLv = lk; const le = this.libRef.current || document.querySelector('[data-lib]'); if (le) le.scrollTop = 0; }
     this.convSync();
+    this.auClock();
     if (this.badgeReady) { const earned = this.badges().filter((b) => b.earned).map((b) => b.id), seen = this.state.badgesSeen;
       if (!seen) this.setState({ badgesSeen: earned });
-      else { const fresh = earned.filter((id) => !seen.includes(id)); if (fresh.length) this.setState({ badgesSeen: [...seen, ...fresh], badgePop: this.state.badgePop || fresh[0], badgePopMore: (this.state.badgePop ? (this.state.badgePopMore || 0) + fresh.length : fresh.length - 1) }); } }
+      else { const fresh = earned.filter((id) => !seen.includes(id)); fresh.forEach((id) => this.use('badge', id)); if (fresh.length) this.setState({ badgesSeen: [...seen, ...fresh], badgePop: this.state.badgePop || fresh[0], badgePopMore: (this.state.badgePop ? (this.state.badgePopMore || 0) + fresh.length : fresh.length - 1) }); } }
     const r = this.readRef.current || document.querySelector('[data-reader]');
     if (r && this.pendingV != null && this.chapter()) {
       if (this.pendingV === 'top') { r.scrollTop = 0; this.pendingV = null; }
@@ -1962,6 +1963,12 @@ class Component extends DCLogic {
   }
   // Services bridge: present in the real app (src/services), absent on the design canvas.
   svc() { return this.props.services || null; }
+  // Counts for the Admin's Engagement screen (never what was read or written).
+  use(kind, key, n) { const S = this.svc(); if (S && S.usage) { try { S.usage.track(kind, key, n == null ? 1 : n); } catch (e) {} } }
+  // Listening time: banked while audio plays, at most every 30 seconds.
+  auClock(force) { const on = !!(this.state.au || {}).playing, now = Date.now();
+    if (on && !this.auT0) { this.auT0 = now; return; }
+    if (this.auT0 && (!on || force || now - this.auT0 >= 30000)) { const sec = Math.round((now - this.auT0) / 1000); if (sec > 0) this.use('audio_sec', this.state.tr, Math.min(sec, 3600)); this.auT0 = on ? now : null; } }
   notify(title, body) {
     const S = this.svc();
     if (S && S.notify) { S.notify(title, body); return; }
@@ -2091,7 +2098,7 @@ class Component extends DCLogic {
     return { id: c.id, name: c.name, paths: ICONS[c.ic] || ICONS.book, meta: c.v.length + ' verses',
       tile: 'min-height: 64px; width: 100%; box-sizing: border-box; border: none; border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 12px; text-align: left; background: ' + tone.c + '; color: ' + T.ink,
       chip: 'width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: ' + T.surf + '; color: ' + T.ink,
-      open: () => this.dOpen('coll', c.id) };
+      open: () => { this.use('topic', c.id); this.dOpen('coll', c.id); } };
   }
   readStats() {
     const s = this.state, rd = s.readDays || {}, rc = s.readCh || {}, P = s.plansState || {};
@@ -2438,11 +2445,12 @@ class Component extends DCLogic {
   dayKey(t) { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   markRead(bk, ch) {
     const s = this.state, ck = bk + '.' + ch, rc = { ...(s.readCh || {}) }, rd = { ...(s.readDays || {}) }, k = this.dayKey();
-    if (rc[ck]) { delete rc[ck]; Object.keys(rd).forEach((d) => { if ((rd[d] || []).includes(ck)) rd[d] = rd[d].filter((x) => x !== ck); }); this.setState({ readCh: rc, readDays: rd }); this.say(NAMES[bk] + ' ' + ch + ' marked as unread'); return; }
+    if (rc[ck]) { this.use('chapter', bk, -1); delete rc[ck]; Object.keys(rd).forEach((d) => { if ((rd[d] || []).includes(ck)) rd[d] = rd[d].filter((x) => x !== ck); }); this.setState({ readCh: rc, readDays: rd }); this.say(NAMES[bk] + ' ' + ch + ' marked as unread'); return; }
     rc[ck] = Date.now(); rd[k] = [...(rd[k] || []).filter((x) => x !== ck), ck];
     // tick matching days in reading plans the reader has started
+    this.use('chapter', bk);
     const PS = { ...(s.plansState || {}) }; let planHit = '';
-    PLANS.forEach((p) => { const st = PS[p.id]; if (!st || !st.started) return; const i = p.days.findIndex(([b, c], n) => b === bk && c === ch && !(st.done || {})[n + 1]); if (i >= 0) { PS[p.id] = { ...st, done: { ...(st.done || {}), [i + 1]: 1 } }; planHit = p.title; } });
+    PLANS.forEach((p) => { const st = PS[p.id]; if (!st || !st.started) return; const i = p.days.findIndex(([b, c], n) => b === bk && c === ch && !(st.done || {})[n + 1]); if (i >= 0) { PS[p.id] = { ...st, done: { ...(st.done || {}), [i + 1]: 1 } }; planHit = p.title; this.use('plan_day', p.id); } });
     this.setState({ readCh: rc, readDays: rd, plansState: PS, justRead: ck }); clearTimeout(this.jrT); this.jrT = setTimeout(() => this.setState({ justRead: null }), 1200);
     this.say(NAMES[bk] + ' ' + ch + ' marked as read' + (planHit ? ' · plan updated' : ''));
   }
@@ -2677,7 +2685,7 @@ class Component extends DCLogic {
     const soon = (name) => () => this.say(name + ' is coming soon.');
     const shortcuts = [
       ['Read Bible', () => this.go('Bible')], ['Ask Rabbi', () => this.setState({ rabbiSoon: true })], ['Prayer', () => this.setState({ sheet: 'prayer' })],
-      ['Audio Bible', () => { this.go('Bible'); setTimeout(() => this.auStart(this.state.bk, this.state.ch, 1), 0); }], ['Reading Plans', () => this.dOpen('plans')], ['My Notes', () => this.lOpen('notes')]
+      ['Audio Bible', () => { this.use('listen', this.state.tr); this.go('Bible'); setTimeout(() => this.auStart(this.state.bk, this.state.ch, 1), 0); }], ['Reading Plans', () => this.dOpen('plans')], ['My Notes', () => this.lOpen('notes')]
     ].map(([label, go], i) => ({ label, go, i1: i === 0, i2: i === 1, i3: i === 2, i4: i === 3, i5: i === 4, i6: i === 5 }));
     // continue where you left off (real history)
     const last = (s.history || []).find((h) => h.k.startsWith('ch:'));
@@ -2716,8 +2724,8 @@ class Component extends DCLogic {
       votdBg: 'radial-gradient(circle at 85% 0%, rgba(232,233,236,0.22) 0%, transparent 45%), radial-gradient(circle at 0% 100%, rgba(140,170,212,0.28) 0%, transparent 55%), repeating-linear-gradient(135deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 12px), linear-gradient(160deg, #2B2F38 0%, #20232B 60%, #181A20 100%)',
       ...(() => { const VD = this.votdRef(), VL = this.votdLabel(), K = VD.join('.'), on = !!(s.bm || {})[K];
         return { votdSavedStr: on ? 'true' : 'false', votdSaveLabel: on ? 'Saved to Bookmarks' : 'Save to Bookmarks', votdSaveBg: on ? '#F4F5F7' : 'rgba(255,255,255,0.08)', votdSaveInk: on ? '#20232B' : '#F4F5F7', votdSaveFill: on ? 'currentColor' : 'none',
-          votdSave: () => { const bm = { ...(this.state.bm || {}) }; if (bm[K]) delete bm[K]; else bm[K] = Date.now(); this.setState({ bm }); this.say(bm[K] ? 'Saved ' + VL + ' to Bookmarks' : 'Bookmark removed'); },
-          votdShare: () => this.setState({ sheet: 'share', shareT: this.vtext(...VD) || (K === '18.119.105' ? 'Thy word is a lamp unto my feet, and a light unto my path.' : ''), shareR: VL + ' · ' + s.tr }) }; })(),
+          votdSave: () => { const bm = { ...(this.state.bm || {}) }; if (bm[K]) delete bm[K]; else { bm[K] = Date.now(); this.use('votd', 'save'); } this.setState({ bm }); this.say(bm[K] ? 'Saved ' + VL + ' to Bookmarks' : 'Bookmark removed'); },
+          votdShare: () => this.use('votd', 'share') || this.setState({ sheet: 'share', shareT: this.vtext(...VD) || (K === '18.119.105' ? 'Thy word is a lamp unto my feet, and a light unto my path.' : ''), shareR: VL + ' · ' + s.tr }) }; })(),
       contHeading: last ? 'Continue where you left off' : 'Start reading',
       contRef: NAMES[last ? last.bk : 42] + ' ' + lch, contMeta: s.tr + (lv ? ' · v. ' + lv + ' of ' + total : last ? ' · ' + total + ' verses' : ' · the Gospel of John'),
       contPct: lv && total ? Math.round(lv / total * 100) + '%' : '0%',
@@ -2811,6 +2819,7 @@ class Component extends DCLogic {
   auToggle() {
     const s = this.state, a = s.au || {};
     if (a.playing) { this.auPause(); return; }
+    this.use('listen', s.tr);
     if (a.bk != null && a.v && !a.done) this.auStart(a.bk, a.ch, a.v);
     else this.auStart(s.bk, s.ch, s.cv || 1);
   }
@@ -2892,6 +2901,7 @@ class Component extends DCLogic {
   prFinish() {
     const p = this.state.prayer; if (!p) return;
     const mins = Math.round(p.total / 60);
+    this.use('prayer'); this.use('prayer_min', '', mins);
     this.setState({ prayer: { ...p, phase: 'done', left: 0 }, prLog: [...(this.state.prLog || []), { at: Date.now(), mins }] });
     this.prLock(false);
     const N = this.state.notif || {};

@@ -133,6 +133,15 @@ export async function installStandIn(page, supabaseUrl, { liveHealth = false, an
       st.contentDeletes.push(body); st.content = st.content.filter((x) => !(x.kind === body.p_kind && x.id === body.p_id));
       return route.fulfill({ status: 204, body: '' });
     }
+    if (p === '/rest/v1/rpc/record_usage') { const ev = (body || {}).p_events || []; st.usage = [...(st.usage || []), ...ev]; return json(route, 200, ev.length); }
+    if (p === '/rest/v1/rpc/admin_engagement') {
+      if (!staff()) return json(route, 403, { code: '42501', message: 'forbidden' });
+      const days = (body || {}).p_days || 30, d0 = new Date();
+      const series = Array.from({ length: days }, (_, i) => { const d = new Date(d0.getTime() - (days - 1 - i) * 864e5), z = (n) => String(n).padStart(2, '0');
+        return { day: d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()), chapters: i === days - 1 ? 7 : 0, prayers: 0, prayer_min: i === days - 1 ? 12 : 0, audio_sec: 0 }; });
+      return json(route, 200, { days, series, totals: { chapters: 7, readers: 2, plan_days: 3, badges: 1, listens: 4, audio_sec: 900, prayers: 1, prayer_min: 12, topics: 5, votd: 2 },
+        topics: [{ id: 'peace', n: 5 }], books: [{ book: 42, n: 5 }, { book: 18, n: 2 }], streaks: { '1-2': 1, '3-6': 1, '7-13': 0, '14-29': 0, '30+': 0 } });
+    }
     if (p === '/rest/v1/rpc/admin_audit_log') return staff() ? json(route, 200, st.audit) : json(route, 403, { code: '42501', message: 'forbidden' });
     if (p === '/auth/v1/logout') { st.current = null; st.aal = 'aal1'; return route.fulfill({ status: 204, body: '' }); }
     if (p === '/rest/v1/rpc/my_account_status') {
@@ -183,6 +192,17 @@ export async function runAuthFlow({ browser, BASE, DEVICE, supabaseUrl, check, s
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
   check('activity: reopening the same day sends nothing more', st.activity === 1, `${st.activity} calls`);
+
+  // Usage counts: marking a chapter read sends one count (book number only), a few seconds later.
+  await page.locator('nav[aria-label="Main"] button', { hasText: 'Bible' }).click();
+  await page.waitForTimeout(600);
+  await page.locator('button', { hasText: 'Mark as read' }).first().click();
+  for (let i = 0; i < 40 && !(st.usage || []).length; i++) await page.waitForTimeout(250);
+  const sentUsage = st.usage || [];
+  check('usage: marking a chapter read sends a chapter count to the database', sentUsage.some((e) => e.kind === 'chapter' && e.n === 1 && /^\d+$/.test(e.key)), JSON.stringify(sentUsage));
+  check('usage: only day, kind, key and count are sent', sentUsage.every((e) => Object.keys(e).sort().join() === 'day,key,kind,n'));
+  // The first chapter unlocks a badge: close its celebration.
+  if (await page.locator('button', { hasText: /^Amen$/ }).count()) { await page.locator('button', { hasText: /^Amen$/ }).click(); await page.waitForTimeout(500); }
 
   // Create an account from the Profile tab.
   await page.locator('nav[aria-label="Main"] button', { hasText: 'Profile' }).click();
