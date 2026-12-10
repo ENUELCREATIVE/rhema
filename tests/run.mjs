@@ -197,6 +197,40 @@ try {
     check('offline: badge medals show with no connection', medals.n > 0 && medals.broken.length === 0, JSON.stringify(medals));
     await shot(page, 'offline-badges');
     await ctx.setOffline(false);
+
+    // Quiet updates: publish a "new version" while the app is open (same file
+    // size, a different version id), then check the app moves to it by itself
+    // at a safe moment, staying on the same screen.
+    const swFile = path.join(root, 'dist', 'sw.js'), swOrig = fs.readFileSync(swFile, 'utf8');
+    try {
+      const m = swOrig.match(/const BUILD = "([^"]+)"/);
+      const flip = m[1].slice(0, -1) + (m[1].slice(-1) === 'x' ? 'y' : 'x');
+      fs.writeFileSync(swFile, swOrig.replace(m[0], `const BUILD = "${flip}"`));
+      await page.evaluate(() => { window.__oldPage = true; });
+      const hide = (on) => page.evaluate((on) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (on ? 'hidden' : 'visible') }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => on }); document.dispatchEvent(new Event('visibilitychange')); }, on);
+      await page.evaluate(() => window.dispatchEvent(new Event('online'))); // the connection is back: look for a new version
+      const gotNew = await page.waitForFunction((v) => navigator.serviceWorker.controller && caches.has('rhema-shell-' + v), flip, { timeout: 30000, polling: 300 }).then(() => true).catch(() => false);
+      check('update: a new version downloads in the background', gotNew);
+      check('update: the app does not reload while it is being used', await page.evaluate(() => window.__oldPage === true));
+      // Typing in a field: hiding the app must not reload it yet.
+      await page.evaluate(() => { const i = document.createElement('input'); i.id = '__t'; document.body.appendChild(i); i.focus(); });
+      await hide(true);
+      await page.waitForTimeout(1500);
+      check('update: no reload while the reader is typing', await page.evaluate(() => window.__oldPage === true).catch(() => false));
+      await page.evaluate(() => { document.getElementById('__t').remove(); });
+      // Coming back into view (not typing any more), or put away again: it reloads into the new version.
+      const reloaded = page.waitForEvent('load', { timeout: 15000 }).then(() => true).catch(() => false);
+      await hide(false).catch(() => {});
+      await page.waitForTimeout(500);
+      await hide(true).catch(() => {});
+      check('update: at the next safe moment the app reloads into the new version', await reloaded);
+      await page.waitForTimeout(1800);
+      check('update: it comes back on the same screen (Profile)', (await page.evaluate(() => window.__oldPage)) === undefined && (await page.locator('nav[aria-label="Main"] button[aria-current="page"], nav[aria-label="Main"] button[aria-current="true"]', { hasText: 'Profile' }).count()) === 1);
+      await page.waitForTimeout(2000);
+      check('update: it reloads only once', await page.evaluate(() => { window.__newPage = true; return true; }) && (await page.waitForTimeout(1500), await page.evaluate(() => window.__newPage === true)));
+    } finally {
+      fs.writeFileSync(swFile, swOrig);
+    }
     check('install: no page errors', errors.filter((e) => !/Failed to fetch|ERR_INTERNET_DISCONNECTED|net::/.test(e)).length === 0, errors.join(' | '));
     await ctx.close();
 

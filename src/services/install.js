@@ -8,6 +8,8 @@
 //   iosManual   iPhone/iPad Safari, not installed: installation is only by
 //               Share → Add to Home Screen (Safari has no install dialog)
 //   offlineReady the service worker is active and has the app stored
+//   updateReady  a newer version has been downloaded; the app reloads into it
+//               quietly at the next safe moment (see below)
 //
 // Records <html data-sw="ready | none"> for tests and diagnostics.
 
@@ -37,6 +39,17 @@ async function keepWhatLoaded() {
   await Promise.all(performance.getEntriesByType('resource').map((e) => keep(e.name)));
 }
 
+// Quiet updates. An installed app can stay open in the background for days,
+// so it would keep running an old version. Each time RHEMA comes back into
+// view (at most once a minute), and every 30 minutes while open, it asks for
+// a newer version. One downloads in the background; then the app reloads into
+// it at a safe moment: when it is put in the background, or as it comes back,
+// but never while the app says it is busy (audio playing, prayer running,
+// typing). Before reloading, the app saves where the reader was.
+const CHECK_GAP_MS = 60 * 1000;
+const CHECK_EVERY_MS = 30 * 60 * 1000;
+const RELOADED_KEY = 'rhema-updated-to';
+
 export function createInstall({ platform, register = import.meta.env.PROD } = {}) {
   const listeners = new Set();
   let offer = null;
@@ -45,16 +58,57 @@ export function createInstall({ platform, register = import.meta.env.PROD } = {}
     canPrompt: false,
     iosManual: !!(platform && platform.iOS && !platform.standalone),
     offlineReady: false,
+    updateReady: false,
   };
+  let busy = () => false;
+  const beforeUpdate = new Set();
+  let lastCheck = 0;
+  let reg = null;
   const set = (patch) => { state = { ...state, ...patch }; listeners.forEach((fn) => { try { fn(state); } catch {} }); };
 
   // The browser decides when installation is possible; keep its offer for later.
   window.addEventListener('beforeinstallprompt', (e) => { offer = e; set({ canPrompt: true }); });
   window.addEventListener('appinstalled', () => { offer = null; set({ canPrompt: false, installed: true }); });
 
+  function check(force) {
+    if (!reg || !navigator.onLine) return;
+    if (!force && Date.now() - lastCheck < CHECK_GAP_MS) return;
+    lastCheck = Date.now();
+    reg.update().catch(() => {}); // offline or the server is busy: try next time
+  }
+
+  // Reload into the new version, if now is a good moment.
+  function applyUpdate() {
+    if (!state.updateReady) return false;
+    let isBusy = false;
+    try { isBusy = !!busy(); } catch { isBusy = false; }
+    const el = document.activeElement;
+    if (isBusy || (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))) return false;
+    // Never loop: one reload per new version.
+    const to = state.updateReady;
+    try { if (sessionStorage.getItem(RELOADED_KEY) === to) return false; sessionStorage.setItem(RELOADED_KEY, to); } catch { /* no session storage: still fine */ }
+    beforeUpdate.forEach((fn) => { try { fn(); } catch { /* ignore */ } });
+    location.reload();
+    return true;
+  }
+
   if (register && 'serviceWorker' in navigator) {
+    // A new version took over (the page already had an older one): reload when safe.
+    let hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) { hadController = true; return; } // first visit: offline support just switched on, nothing to update
+      set({ updateReady: String(Date.now()) });
+      if (document.visibilityState === 'hidden') applyUpdate();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') { applyUpdate(); return; }
+      if (!applyUpdate()) check(false);
+    });
+    window.addEventListener('online', () => check(true));
+    setInterval(() => check(false), CHECK_EVERY_MS);
+
     const start = () => navigator.serviceWorker.register('/sw.js', { scope: '/app' })
-      .then(() => navigator.serviceWorker.ready)
+      .then((r) => { reg = r; lastCheck = Date.now(); return navigator.serviceWorker.ready; })
       .then(keepWhatLoaded)
       .then(() => { document.documentElement.dataset.sw = 'ready'; set({ offlineReady: true }); })
       .catch((e) => { document.documentElement.dataset.sw = 'none'; console.warn('RHEMA: offline support unavailable', e && e.message); });
@@ -73,6 +127,13 @@ export function createInstall({ platform, register = import.meta.env.PROD } = {}
   return {
     get state() { return state; },
     subscribe(fn) { listeners.add(fn); fn(state); return () => listeners.delete(fn); },
+    // The app says when reloading would interrupt something (audio, prayer).
+    setBusy(fn) { busy = typeof fn === 'function' ? fn : () => false; },
+    // Called just before an update reload, to save where the reader was.
+    onBeforeUpdate(fn) { beforeUpdate.add(fn); return () => beforeUpdate.delete(fn); },
+    // Ask for a newer version now (used by tests and diagnostics).
+    checkForUpdate() { check(true); },
+    applyUpdate,
     // Shows the browser's own install dialog. Returns 'accepted', 'dismissed' or 'unavailable'.
     async promptInstall() {
       if (!offer) return 'unavailable';

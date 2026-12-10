@@ -186,6 +186,12 @@ class Component extends DCLogic {
     { const S = this.svc(); if (S && S.nav) S.nav.attach(() => this.backStep()); }
     { const S = this.svc(); if (S && S.auth) { this.authOff = S.auth.subscribe((a) => this.applyAuth(a)); S.auth.start().catch(() => {}); } }
     { const S = this.svc(); if (S && S.install) this.instOff = S.install.subscribe((st) => this.setState({ inst: st })); }
+    // Quiet updates: don't reload mid-audio or mid-prayer; save the screen first and come back to it.
+    { const S = this.svc(), I = S && S.install;
+      if (I && I.setBusy) { I.setBusy(() => { const s = this.state, p = s.prayer; return !!((s.au || {}).playing || (s.focus || {}).playing || (p && p.phase !== 'done')); });
+        this.updOff = I.onBeforeUpdate(() => { try { sessionStorage.setItem('rhema-resume', JSON.stringify({ tab: this.state.tab, at: Date.now() })); } catch (e) {} this.auClock(true); if (this.flushSave) this.flushSave(); }); }
+      try { const r = JSON.parse(sessionStorage.getItem('rhema-resume') || 'null'); sessionStorage.removeItem('rhema-resume');
+        if (r && Date.now() - r.at < 10 * 60 * 1000 && ['Home', 'Bible', 'Discover', 'Library', 'Profile'].includes(r.tab)) this.setState({ tab: r.tab }); } catch (e) {} }
     { const S = this.svc(); if (S && S.content) this.contentOff = S.content.subscribe((items) => { try { this.applyContent(items); } catch (e) {} this.forceUpdate(); }); }
     this.spT = setTimeout(() => this.setState({ splashDone: true }), 1100);
     this.spT2 = setTimeout(() => this.setState({ splashTimeout: true }), 6000);
@@ -210,7 +216,7 @@ class Component extends DCLogic {
       if (Object.keys(up).length) this.setState(up);
     }, 1000);
   }
-  componentWillUnmount() { this.auClock(true); try { if (this.tAudio) this.tAudio.pause(); } catch (e) {} { const S = this.svc(); if (S && S.nav) S.nav.detach(); } if (this.authOff) this.authOff(); if (this.instOff) this.instOff(); if (this.contentOff) this.contentOff(); if (this.flushSave) { this.flushSave(); try { window.removeEventListener('pagehide', this.flushSave); document.removeEventListener('visibilitychange', this.flushOnHide); } catch (e) {} } clearTimeout(this.spT); clearTimeout(this.spT2); clearInterval(this.nt); try { document.removeEventListener('visibilitychange', this.visf); window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.fsStop(true); clearInterval(this.rot); clearInterval(this.tick); clearTimeout(this.tt); clearTimeout(this.rt); clearTimeout(this.ft); }
+  componentWillUnmount() { this.auClock(true); try { if (this.tAudio) this.tAudio.pause(); } catch (e) {} { const S = this.svc(); if (S && S.nav) S.nav.detach(); } if (this.authOff) this.authOff(); if (this.instOff) this.instOff(); if (this.updOff) this.updOff(); if (this.contentOff) this.contentOff(); if (this.flushSave) { this.flushSave(); try { window.removeEventListener('pagehide', this.flushSave); document.removeEventListener('visibilitychange', this.flushOnHide); } catch (e) {} } clearTimeout(this.spT); clearTimeout(this.spT2); clearInterval(this.nt); try { document.removeEventListener('visibilitychange', this.visf); window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.fsStop(true); clearInterval(this.rot); clearInterval(this.tick); clearTimeout(this.tt); clearTimeout(this.rt); clearTimeout(this.ft); }
   placeMenu() {
     const s = this.state, scr = this.screenEl || this.screenRef.current || document.querySelector('[data-screen]'), rd = this.readEl || this.readRef.current || document.querySelector('[data-reader]');
     if (!s.sel || !scr || !rd) { if (s.menu) this.setState({ menu: null }); return; }
